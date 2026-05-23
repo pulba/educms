@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Detail Riwayat Broadcast - School CMS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed-dim": "#ffb59a",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "on-background": "#1a1b22",
+                        "on-tertiary-fixed": "#380d00",
+                        "on-secondary-fixed": "#191c1e",
+                        "outline-variant": "#c4c5d5",
+                        "error-container": "#ffdad6",
+                        "surface-tint": "#3755c3",
+                        "primary": "#00288e",
+                        "surface-bright": "#fbf8ff",
+                        "tertiary-fixed": "#ffdbce",
+                        "on-secondary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed-variant": "#173bab",
+                        "on-secondary-container": "#626567",
+                        "surface-container-highest": "#e3e1eb",
+                        "on-error": "#ffffff",
+                        "error": "#ba1a1a",
+                        "on-tertiary-container": "#ffa583",
+                        "on-primary-fixed": "#001453",
+                        "inverse-surface": "#2f3037",
+                        "secondary-fixed-dim": "#c4c7c9",
+                        "on-surface-variant": "#444653",
+                        "secondary-container": "#e0e3e5",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#802a00",
+                        "primary-container": "#1e40af",
+                        "on-error-container": "#93000a",
+                        "tertiary": "#611e00",
+                        "surface-dim": "#dad9e3",
+                        "primary-fixed": "#dde1ff",
+                        "on-primary": "#ffffff",
+                        "background": "#fbf8ff",
+                        "surface-variant": "#e3e1eb",
+                        "secondary": "#5c5f61",
+                        "inverse-primary": "#b8c4ff",
+                        "on-secondary-fixed-variant": "#444749",
+                        "on-surface": "#1a1b22",
+                        "surface-container": "#eeedf7",
+                        "surface-container-high": "#e8e7f1",
+                        "surface-container-low": "#f4f2fc",
+                        "on-primary-container": "#a8b8ff",
+                        "tertiary-container": "#872d00",
+                        "surface": "#fbf8ff",
+                        "inverse-on-surface": "#f1f0fa",
+                        "outline": "#757684",
+                        "secondary-fixed": "#e0e3e5"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-lg": "48px",
+                        "gutter": "24px",
+                        "stack-md": "24px",
+                        "container-padding": "32px",
+                        "stack-sm": "12px",
+                        "unit": "8px"
+                    },
+                    "fontFamily": {
+                        "button": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "h2": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "h1": ["Inter"],
+                        "h3": ["Inter"]
+                    },
+                    "fontSize": {
+                        "button": ["16px", {"lineHeight": "1.0", "letterSpacing": "0", "fontWeight": "600"}],
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "h2": ["30px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "h1": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "h3": ["24px", {"lineHeight": "1.4", "letterSpacing": "0", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body {
+            background-color: #fbf8ff;
+            color: #1a1b22;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md selection:bg-primary-fixed">
+<!-- Top Navigation Bar -->
+<header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-[0_20px_20px_rgba(30,64,175,0.04)] flex justify-between items-center h-16 px-6 w-full sticky top-0 z-50">
+<div class="flex items-center gap-4">
+<span class="text-xl font-bold text-blue-800 dark:text-blue-400">School CMS</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative flex items-center bg-slate-50 dark:bg-slate-800 rounded-full px-4 py-2 border border-slate-200 dark:border-slate-700">
+<span class="material-symbols-outlined text-slate-400 mr-2" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm w-48" placeholder="Search broadcasts..." type="text"/>
+</div>
+<div class="flex gap-4">
+<button class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 p-2 rounded-full active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 p-2 rounded-full active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
+</button>
+</div>
+<div class="h-8 w-8 rounded-full overflow-hidden border border-slate-200">
+<img alt="Administrator Profile" data-alt="A professional headshot of a school administrator in a modern office setting. The lighting is bright and clean, typical of a professional environment, with soft shadows. The overall aesthetic is organized and trustworthy, using a palette of soft whites and professional blues to match the UI style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDW1XRO04Yggfdd3DnjZN-pyZ27cXc-YQebjjZGtzB8Fa94p2vRWgjCxv5PGoO3b30MxTtJRv-Zz1wTOHV4pdBwEo2LJh3qIfzBIfTFqpxfXq0eottZQ42c-ARZt-L44Pyvj7Oxp-Fh2-yYwiuPDtWFiS91Lkjk7CeSGr4co3hEvQ3I41rueyQvqyhKw6Vah4CHvTwXaKW3JKEQ9Zi25RkRfQTunRZm3pAgy592Or0SJMLsHKhjLdZgwlPTQQL2yMF6szf8s_MoLDOQ"/>
+</div>
+</div>
+</header>
+<div class="flex">
+<!-- Sidebar Navigation -->
+<aside class="bg-slate-50 dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 h-screen w-64 fixed left-0 top-0 z-40 pt-20 flex flex-col">
+<div class="px-6 mb-8 flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-white">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+</div>
+<div>
+<h2 class="text-lg font-black text-slate-900 dark:text-white leading-none">Admin Portal</h2>
+<p class="text-[10px] uppercase tracking-widest text-slate-500 mt-1">Central Management</p>
+</div>
+</div>
+<nav class="flex-1 px-4 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-blue-700 transition-all duration-200 active:translate-x-1 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-medium text-sm tracking-tight">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 border-r-4 border-blue-800 transition-all duration-200 active:translate-x-1 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="campaign">campaign</span>
+<span class="font-medium text-sm tracking-tight">Broadcasts</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-blue-700 transition-all duration-200 active:translate-x-1 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-medium text-sm tracking-tight">Recipients</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-blue-700 transition-all duration-200 active:translate-x-1 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="font-medium text-sm tracking-tight">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-blue-700 transition-all duration-200 active:translate-x-1 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-medium text-sm tracking-tight">Settings</span>
+</a>
+</nav>
+<div class="p-4 mt-auto">
+<button class="w-full bg-primary-container text-white py-3 rounded-xl font-button text-button flex items-center justify-center gap-2 shadow-lg shadow-blue-900/10 hover:bg-blue-700 transition-colors">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                    New Broadcast
+                </button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 ml-64 p-container-padding max-w-[1440px] mx-auto">
+<!-- Breadcrumbs & Header -->
+<div class="mb-stack-lg">
+<nav class="flex items-center gap-2 text-slate-500 text-sm mb-2">
+<a class="hover:text-primary transition-colors" href="#">Broadcast</a>
+<span class="material-symbols-outlined text-xs" data-icon="chevron_right">chevron_right</span>
+<span class="text-primary font-semibold">Detail Riwayat</span>
+</nav>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-4">
+<h1 class="font-h1 text-h1 text-on-background">Detail Pengumuman: Libur Semester Ganjil</h1>
+<span class="px-3 py-1 bg-green-50 text-green-700 border border-green-200 rounded-full text-xs font-bold uppercase tracking-wider">Selesai Terkirim</span>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 bg-white border border-slate-200 text-slate-700 px-6 py-2.5 rounded-lg font-button text-button hover:bg-slate-50 transition-colors">
+<span class="material-symbols-outlined" data-icon="picture_as_pdf">picture_as_pdf</span>
+                            Export Laporan PDF
+                        </button>
+<button class="flex items-center gap-2 bg-primary-container text-white px-6 py-2.5 rounded-lg font-button text-button hover:bg-blue-700 transition-colors shadow-sm">
+<span class="material-symbols-outlined" data-icon="refresh">refresh</span>
+                            Kirim Ulang ke yang Gagal
+                        </button>
+</div>
+</div>
+</div>
+<!-- Statistik Grid -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-stack-lg">
+<div class="bg-white p-6 rounded-xl border border-slate-100 shadow-[0_20px_20px_rgba(30,64,175,0.04)]">
+<p class="text-label-caps font-label-caps text-slate-500 mb-2 uppercase">Total Penerima</p>
+<div class="flex items-end justify-between">
+<h3 class="font-h2 text-h2 text-slate-900">1,284</h3>
+<span class="material-symbols-outlined text-blue-200 text-4xl" data-icon="groups">groups</span>
+</div>
+</div>
+<div class="bg-white p-6 rounded-xl border border-slate-100 shadow-[0_20px_20px_rgba(30,64,175,0.04)]">
+<p class="text-label-caps font-label-caps text-slate-500 mb-2 uppercase">Berhasil</p>
+<div class="flex items-end justify-between">
+<h3 class="font-h2 text-h2 text-green-600">1,280</h3>
+<span class="material-symbols-outlined text-green-200 text-4xl" data-icon="check_circle">check_circle</span>
+</div>
+</div>
+<div class="bg-white p-6 rounded-xl border border-slate-100 shadow-[0_20px_20px_rgba(30,64,175,0.04)]">
+<p class="text-label-caps font-label-caps text-slate-500 mb-2 uppercase">Gagal</p>
+<div class="flex items-end justify-between">
+<h3 class="font-h2 text-h2 text-error">4</h3>
+<span class="material-symbols-outlined text-red-200 text-4xl" data-icon="error">error</span>
+</div>
+</div>
+<div class="bg-white p-6 rounded-xl border border-slate-100 shadow-[0_20px_20px_rgba(30,64,175,0.04)]">
+<p class="text-label-caps font-label-caps text-slate-500 mb-2 uppercase">Persentase Terbaca</p>
+<div class="flex items-end justify-between">
+<h3 class="font-h2 text-h2 text-blue-800">92%</h3>
+<span class="material-symbols-outlined text-blue-200 text-4xl" data-icon="visibility">visibility</span>
+</div>
+</div>
+</div>
+<!-- Bento Layout: Content & Table -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Left Column: Message Content -->
+<div class="col-span-12 lg:col-span-4 space-y-gutter">
+<section class="bg-white rounded-xl border border-slate-100 shadow-[0_20px_20px_rgba(30,64,175,0.04)] overflow-hidden">
+<div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+<h3 class="font-h3 text-h3 text-slate-900">Konten Pesan</h3>
+</div>
+<div class="p-6">
+<div class="mb-4">
+<label class="text-label-caps font-label-caps text-slate-400 block mb-1">JUDUL BROADCAST</label>
+<p class="font-semibold text-slate-900">Pengumuman Libur Akhir Semester Ganjil 2023/2024</p>
+</div>
+<div class="mb-6">
+<label class="text-label-caps font-label-caps text-slate-400 block mb-1">ISI PESAN</label>
+<p class="text-slate-600 leading-relaxed text-sm">
+                                    Yth. Bapak/Ibu Orang Tua dan Wali Murid,<br/><br/>
+                                    Sehubungan dengan berakhirnya kegiatan belajar mengajar Semester Ganjil, kami informasikan bahwa libur sekolah akan dimulai pada tanggal 18 Desember 2023 hingga 2 Januari 2024. Siswa diharapkan kembali masuk sekolah pada tanggal 3 Januari 2024.<br/><br/>
+                                    Demikian informasi ini kami sampaikan. Terima kasih atas perhatiannya.
+                                </p>
+</div>
+<div>
+<label class="text-label-caps font-label-caps text-slate-400 block mb-2">LAMPIRAN</label>
+<div class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition-colors group">
+<div class="w-10 h-10 rounded bg-red-100 flex items-center justify-center text-red-600">
+<span class="material-symbols-outlined" data-icon="picture_as_pdf">picture_as_pdf</span>
+</div>
+<div class="flex-1">
+<p class="text-xs font-bold text-slate-700 truncate">Surat_Edaran_Libur_Semester.pdf</p>
+<p class="text-[10px] text-slate-400">1.2 MB • PDF Document</p>
+</div>
+<span class="material-symbols-outlined text-slate-400 group-hover:text-primary" data-icon="download">download</span>
+</div>
+</div>
+</div>
+</section>
+<section class="bg-blue-800 text-white rounded-xl p-6 relative overflow-hidden">
+<div class="relative z-10">
+<h4 class="font-semibold text-lg mb-2">Butuh Bantuan?</h4>
+<p class="text-blue-100 text-sm mb-4">Jika Anda mengalami kendala teknis saat pengiriman broadcast, hubungi pusat dukungan IT sekolah.</p>
+<button class="bg-white text-blue-800 px-4 py-2 rounded-lg font-button text-xs hover:bg-blue-50 transition-colors">Hubungi Support</button>
+</div>
+<span class="material-symbols-outlined absolute -bottom-4 -right-4 text-9xl text-blue-700/50 pointer-events-none" data-icon="support_agent">support_agent</span>
+</section>
+</div>
+<!-- Right Column: Recipient Table -->
+<div class="col-span-12 lg:col-span-8">
+<section class="bg-white rounded-xl border border-slate-100 shadow-[0_20px_20px_rgba(30,64,175,0.04)]">
+<div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+<h3 class="font-h3 text-h3 text-slate-900">Daftar Penerima</h3>
+<div class="flex gap-2">
+<div class="flex flex-wrap items-center gap-3">
+<div class="relative flex items-center bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+<span class="material-symbols-outlined text-slate-400 text-sm mr-2" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-xs w-40 p-0 placeholder:text-slate-400" placeholder="Cari penerima..." type="text"/>
+</div>
+<div class="flex items-center gap-2">
+<select class="text-xs bg-white border-slate-200 rounded-lg py-1.5 pl-3 pr-8 focus:ring-primary/20 focus:border-primary text-slate-600">
+<option value="">Semua Peran</option>
+<option value="guru">Guru</option>
+<option value="wali">Wali Murid</option>
+</select>
+<select class="text-xs bg-white border-slate-200 rounded-lg py-1.5 pl-3 pr-8 focus:ring-primary/20 focus:border-primary text-slate-600">
+<option value="">Semua Status</option>
+<option value="dibaca">Dibaca</option>
+<option value="terkirim">Terkirim</option>
+<option value="gagal">Gagal</option>
+</select>
+</div>
+<button class="p-1.5 border border-slate-200 rounded-lg text-slate-500 hover:bg-slate-50 hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-xl" data-icon="filter_list">filter_list</span>
+</button>
+</div>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-slate-50/50 border-b border-slate-100">
+<th class="px-6 py-4 text-label-caps font-label-caps text-slate-400 uppercase">Foto &amp; Nama</th>
+<th class="px-6 py-4 text-label-caps font-label-caps text-slate-400 uppercase">Peran</th>
+<th class="px-6 py-4 text-label-caps font-label-caps text-slate-400 uppercase">Status</th>
+<th class="px-6 py-4 text-label-caps font-label-caps text-slate-400 uppercase">Waktu</th>
+<th class="px-6 py-4"></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-50">
+<tr class="hover:bg-slate-50/80 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<img alt="Sarah Johnson" class="w-10 h-10 rounded-full border border-slate-200" data-alt="A professional and friendly portrait of a female teacher in a classroom setting. The image is bright, with natural lighting from a nearby window, reflecting a clean and academic aesthetic. Soft blue accents in her clothing tie the portrait to the school's corporate brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAGyoaWAgsX6Yx6Y9SGmsHZFe6HyVUtLHUVZ42Rvf4A_YeFnqtwJJIU80E9v2vpNd1bSmjW0AcPEuhYj92WxYTT9pmQ8XrUWZQQXsRReVJ9nuCU1S0Dgnz1x7JnP_-dfUzVtJ6Bq87JRYyCgDBUkSNzR03bUvQUwoPIeLTc141hHgC3fqDfZYyGwy9PgCSpzsdGEr1nYUwhtKAu0CGy59GHTjB5Lc8Dkc5PiclpmgEC8itIDSFuNPyF8bYCjR9noYFlXHXbZnMr5dM"/>
+<div>
+<p class="font-semibold text-slate-900">Sarah Johnson</p>
+<p class="text-xs text-slate-500">sarah.j@school.edu</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="px-2 py-1 bg-slate-100 text-slate-600 rounded text-[10px] font-bold uppercase tracking-tight">Guru</span>
+</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2 text-green-600">
+<span class="material-symbols-outlined text-sm" data-icon="visibility" data-weight="fill" style="font-variation-settings: 'FILL' 1;">visibility</span>
+<span class="text-xs font-semibold">Dibaca</span>
+</div>
+</td>
+<td class="px-6 py-4 text-xs text-slate-500">12 Des 2023, 10:45 AM</td>
+<td class="px-6 py-4 text-right">
+<button class="text-slate-400 hover:text-primary"><span class="material-symbols-outlined" data-icon="more_vert">more_vert</span></button>
+</td>
+</tr>
+<tr class="hover:bg-slate-50/80 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<img alt="Michael Chen" class="w-10 h-10 rounded-full border border-slate-200" data-alt="A portrait of a male parent in a contemporary home environment. The lighting is warm and inviting, suggesting a reliable and supportive community member. The composition is clean and minimalist, focusing on the individual to create a sense of approachability and trust within the school ecosystem." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMotLbLTBTN1ZvpmTzQKOy80I5CUGmgvPsjE-LNEYIlEhlQwnRGQXmP5JEdKFArsTeW8ezQ5_meOiGwltbCAISpZ9A3om4VBlh7IzoRB6HVhznWGHP6aLjF4xBjOR7bO85Kr1VI4LD0h5jbuQlwbB7i_NMuLyecIE6o-mpk113XFuvxu4GKhlEx0pr2dn1WT-8yjcmJloQPLX0_BBzyVyya5aFbVfkS6E4BEj0ZA3pED8hQmYntKGiOTI7Yrumr39Dv8nveIShO1Hk"/>
+<div>
+<p class="font-semibold text-slate-900">Michael Chen</p>
+<p class="text-xs text-slate-500">m.chen@mail.com</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="px-2 py-1 bg-slate-100 text-slate-600 rounded text-[10px] font-bold uppercase tracking-tight">Wali Murid</span>
+</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2 text-blue-500">
+<span class="material-symbols-outlined text-sm" data-icon="check_circle">check_circle</span>
+<span class="text-xs font-semibold">Terkirim</span>
+</div>
+</td>
+<td class="px-6 py-4 text-xs text-slate-500">12 Des 2023, 10:42 AM</td>
+<td class="px-6 py-4 text-right">
+<button class="text-slate-400 hover:text-primary"><span class="material-symbols-outlined" data-icon="more_vert">more_vert</span></button>
+</td>
+</tr>
+<tr class="hover:bg-slate-50/80 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<img alt="David Miller" class="w-10 h-10 rounded-full border border-slate-200" data-alt="A professional headshot of a middle-aged male teacher. He is standing in front of a subtly blurred background of a modern school library. The lighting is high-key and even, creating a crisp, academic look that emphasizes organization and dependability, consistent with the school management software aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZzMEtBvUXh6woamwhREHlhcAhKJl7Dt2D_XqnnFnNlrRLuOvx5NEjZh8wkOy9_EzSnbzoCns5kkXXhPC8XK4yeZ3l3zQPV80tTjnMkLUp0Cqo7Obguj6fhM60VUD4IedcEBBl_T3ZGJ0gldMjIzfRrSgYGV34e6QOCxatq9-yUvs0qjZFJ5rthxlFRcFoUajzYmg5WEXJLBMyUKkU9A6-hJSA1kJUqdRtUlPLKkvN20P2FW0cgqbTQL3wb3Dc6KV1hNTixdgGp8rb"/>
+<div>
+<p class="font-semibold text-slate-900">David Miller</p>
+<p class="text-xs text-slate-500">d.miller@school.edu</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="px-2 py-1 bg-slate-100 text-slate-600 rounded text-[10px] font-bold uppercase tracking-tight">Guru</span>
+</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2 text-error">
+<span class="material-symbols-outlined text-sm" data-icon="error_outline">error_outline</span>
+<span class="text-xs font-semibold">Gagal</span>
+</div>
+</td>
+<td class="px-6 py-4 text-xs text-slate-500">12 Des 2023, -</td>
+<td class="px-6 py-4 text-right">
+<button class="text-slate-400 hover:text-primary"><span class="material-symbols-outlined" data-icon="more_vert">more_vert</span></button>
+</td>
+</tr>
+<tr class="hover:bg-slate-50/80 transition-colors">
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<img alt="Emma Wilson" class="w-10 h-10 rounded-full border border-slate-200" data-alt="A professional portrait of a female administrative staff member. She is depicted in a clean, brightly lit office space. The visual style is modern and corporate, utilizing soft focus and a clean background to draw attention to the subject. The palette is dominated by neutral tones and professional blues, evoking a sense of calm and efficiency." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRE-uCqWAYTbEhMfddmBMJNsKg4PnUCU76hYde-2azy0CvQemz4iHQtJlgvrsMAyghgPmhQoT3MCZrkICfhaLezG5AH_GVtlQ0VBNrou1NignD173K3dkyLlHiLq88PuK4q9MBRFa4E-9BAA-KyOaxhkEMPleEFAyHxaKnstCqdBuYquCTy569OOqn8d5vrq1O27CzsQHm-rEpBFFM4Lfs_Pim7XpNodFag28RKYe7LffhPUD1EtRyqXzIecCUBUOwW9Yv7BS8dN_l"/>
+<div>
+<p class="font-semibold text-slate-900">Emma Wilson</p>
+<p class="text-xs text-slate-500">emma.w@mail.com</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4">
+<span class="px-2 py-1 bg-slate-100 text-slate-600 rounded text-[10px] font-bold uppercase tracking-tight">Wali Murid</span>
+</td>
+<td class="px-6 py-4">
+<div class="flex items-center gap-2 text-green-600">
+<span class="material-symbols-outlined text-sm" data-icon="visibility" data-weight="fill" style="font-variation-settings: 'FILL' 1;">visibility</span>
+<span class="text-xs font-semibold">Dibaca</span>
+</div>
+</td>
+<td class="px-6 py-4 text-xs text-slate-500">12 Des 2023, 10:50 AM</td>
+<td class="px-6 py-4 text-right">
+<button class="text-slate-400 hover:text-primary"><span class="material-symbols-outlined" data-icon="more_vert">more_vert</span></button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-6 py-4 border-t border-slate-100 flex items-center justify-between text-sm text-slate-500">
+<p>Showing 1 to 4 of 1,284 recipients</p>
+<div class="flex gap-2">
+<button class="px-3 py-1 border border-slate-200 rounded hover:bg-slate-50 transition-colors disabled:opacity-50" disabled="">Previous</button>
+<button class="px-3 py-1 bg-primary text-white border border-primary rounded hover:bg-blue-800 transition-colors">1</button>
+<button class="px-3 py-1 border border-slate-200 rounded hover:bg-slate-50 transition-colors">2</button>
+<button class="px-3 py-1 border border-slate-200 rounded hover:bg-slate-50 transition-colors">3</button>
+<button class="px-3 py-1 border border-slate-200 rounded hover:bg-slate-50 transition-colors">Next</button>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</body></html>

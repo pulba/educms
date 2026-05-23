@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "background": "#fbf8ff",
+                        "surface-container-highest": "#e3e1eb",
+                        "tertiary": "#611e00",
+                        "on-primary-fixed-variant": "#173bab",
+                        "on-primary-container": "#a8b8ff",
+                        "tertiary-fixed": "#ffdbce",
+                        "on-secondary-container": "#626567",
+                        "on-primary": "#ffffff",
+                        "outline-variant": "#c4c5d5",
+                        "on-error": "#ffffff",
+                        "surface-container-high": "#e8e7f1",
+                        "on-surface-variant": "#444653",
+                        "on-surface": "#1a1b22",
+                        "surface-variant": "#e3e1eb",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "inverse-surface": "#2f3037",
+                        "surface-container": "#eeedf7",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed": "#380d00",
+                        "on-tertiary-fixed-variant": "#802a00",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-container": "#ffa583",
+                        "primary-container": "#1e40af",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed": "#001453",
+                        "on-secondary-fixed-variant": "#444749",
+                        "surface-container-low": "#f4f2fc",
+                        "secondary": "#5c5f61",
+                        "outline": "#757684",
+                        "primary": "#00288e",
+                        "on-secondary-fixed": "#191c1e",
+                        "surface-dim": "#dad9e3",
+                        "secondary-container": "#e0e3e5",
+                        "surface-tint": "#3755c3",
+                        "surface-container-lowest": "#ffffff",
+                        "on-background": "#1a1b22",
+                        "tertiary-container": "#872d00",
+                        "surface-bright": "#fbf8ff",
+                        "on-error-container": "#93000a",
+                        "on-secondary": "#ffffff",
+                        "surface": "#fbf8ff",
+                        "primary-fixed": "#dde1ff",
+                        "tertiary-fixed-dim": "#ffb59a",
+                        "inverse-primary": "#b8c4ff",
+                        "secondary-fixed": "#e0e3e5",
+                        "inverse-on-surface": "#f1f0fa",
+                        "secondary-fixed-dim": "#c4c7c9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "8px",
+                        "stack-lg": "48px",
+                        "stack-sm": "12px",
+                        "stack-md": "24px",
+                        "gutter": "24px",
+                        "container-padding": "32px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Inter"],
+                        "button": ["Inter"],
+                        "body-md": ["Inter"],
+                        "h3": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "h2": ["Inter"],
+                        "h1": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "button": ["16px", {"lineHeight": "1.0", "letterSpacing": "0", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "h3": ["24px", {"lineHeight": "1.4", "letterSpacing": "0", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "h2": ["30px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "h1": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            vertical-align: middle;
+        }
+        .drag-handle:hover { cursor: grab; }
+        .drag-handle:active { cursor: grabbing; }
+    </style>
+</head>
+<body class="bg-background font-body-md text-on-background min-h-screen">
+<!-- SideNavBar -->
+<aside class="h-screen w-64 border-r fixed left-0 top-0 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 z-50 flex flex-col py-6 px-4">
+<div class="mb-8 px-2 flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center overflow-hidden border-2 border-primary">
+<img alt="School Logo" class="w-6 h-6 invert" data-alt="A professional school emblem for Central High, featuring classic academic symbols like a torch and an open book. The style is minimalist and corporate, using a primary blue and white color palette to evoke a sense of dependability and organized excellence in an educational setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxlbJK8je3zmkUM8HOWvwjAxO-bz_1dZpQ_QxNCN-OUZqiXpTbwQKktUYzB8L6hJJDvgl10zsOOkADBRmQG82QV9wq33Qpdi9y1T85toogeYQzhY2S9_qRzm6l_Lr_cGSIAqtfg7ps3S24Z9RGokrYQ6Rig7kXGO6cxLzxAX4OFMu0k7Ahx4z4Lk686RMInRY5dLDbVkjrHY95VJ6Q83tjkqUGqRm50IqSDg80OIfd_4q7h5X8SIxKHacYIeAyAmIfxPqg4J7_sseA"/>
+</div>
+<div>
+<h2 class="text-lg font-black tracking-tighter text-blue-800 dark:text-blue-400">Central High</h2>
+<p class="text-xs font-medium text-slate-500">CMS Portal</p>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-sans text-sm font-semibold">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-400 rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="view_carousel">view_carousel</span>
+<span class="font-sans text-sm font-semibold">Banner Manager</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span>
+<span class="font-sans text-sm font-semibold">Website Builder</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="folder_shared">folder_shared</span>
+<span class="font-sans text-sm font-semibold">Content Library</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-sans text-sm font-semibold">School Settings</span>
+</a>
+</nav>
+<div class="mt-auto space-y-1 pt-6 border-t border-slate-200 dark:border-slate-800">
+<a class="px-4 py-2 bg-primary text-white text-center rounded-lg font-button text-sm block mb-4 hover:bg-blue-800 transition-colors" href="#">Visit Site</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="contact_support">contact_support</span>
+<span class="font-sans text-sm font-semibold">Support</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="font-sans text-sm font-semibold">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="pl-64 min-h-screen">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center h-16 px-6 w-full sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" data-icon="search">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-slate-50 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary/20" placeholder="Search banners..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-500 hover:text-blue-800 transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 text-slate-500 hover:text-blue-800 transition-colors">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+<div class="h-8 w-[1px] bg-slate-200 mx-2"></div>
+<div class="flex items-center gap-3 cursor-pointer">
+<span class="text-sm font-medium text-slate-700">Administrator</span>
+<span class="material-symbols-outlined text-slate-400" data-icon="account_circle" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+</div>
+</div>
+</header>
+<!-- Content Canvas -->
+<div class="p-stack-md lg:p-container-padding max-w-[1440px] mx-auto">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between mb-stack-md gap-4">
+<div>
+<h1 class="font-h2 text-h2 text-on-surface mb-1">Manajemen Banner &amp; Slider</h1>
+<div class="flex items-center gap-2 text-secondary">
+<span class="material-symbols-outlined text-lg" data-icon="info">info</span>
+<p class="font-body-md text-sm">Drag and drop cards to reorder banners on the homepage.</p>
+</div>
+</div>
+<button class="bg-primary-container text-white px-6 py-3 rounded-lg font-button flex items-center gap-2 shadow-md hover:bg-blue-800 transition-all active:scale-95">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                    Tambah Banner
+                </button>
+</div>
+<!-- Dashboard Grid: Asymmetric Layout -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Main Banner List (Left 8 Columns) -->
+<div class="col-span-12 lg:col-span-8 space-y-4">
+<!-- Banner Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-slate-100 flex flex-col sm:flex-row gap-4 group hover:shadow-md transition-all">
+<div class="flex items-center pr-2">
+<span class="material-symbols-outlined text-slate-300 drag-handle hover:text-slate-500" data-icon="drag_indicator">drag_indicator</span>
+</div>
+<div class="w-full sm:w-48 h-32 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100 border border-slate-100">
+<img alt="PPDB Banner" class="w-full h-full object-cover" data-alt="A vibrant and welcoming promotional banner for student admissions. It features smiling students in school uniforms against a modern campus backdrop. The color scheme is bright with blues and yellows, creating a sense of optimism and high-quality educational opportunities. The layout is clean with plenty of whitespace for text overlays." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0tw-ZAP6J54Su14Au-7MBMr5US6MkWKbLqV6ivkS-30srAPCVFaOXMCt7pz0P0FDdgal49kE1vtIiDWqg4RixW9qwaqyGorvtGJgm4_FAKk5R1ZyhE_je9qhQwPfnP5-TQDKE1ZUtXV8obeC_cwFCZPggggp--RuJM_0s0Lm7xli7TIf8qv_fP5oRbY0paUAsu2Ucoj3uLgwvm9-I0zJnB37aw-e4cFxj-4HNRIQWv0TXsooe14ObxPFQp6ECqWkl2JzTFn21kHXI"/>
+</div>
+<div class="flex-1 flex flex-col justify-between py-1">
+<div>
+<div class="flex items-center justify-between mb-1">
+<h3 class="font-h3 text-lg text-primary">Penerimaan Siswa Baru</h3>
+<div class="flex items-center gap-2">
+<span class="text-xs font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">Aktif</span>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2 text-xs text-secondary">
+<span class="material-symbols-outlined text-sm" data-icon="link">link</span>
+<span>Tautan: /ppdb</span>
+</div>
+<div class="flex items-center gap-2 text-xs text-secondary">
+<span class="material-symbols-outlined text-sm" data-icon="calendar_today">calendar_today</span>
+<span>Diunggah: 12 Jan 2024</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between mt-4">
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-lg hover:bg-slate-100 text-secondary transition-colors" title="Edit">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-red-50 text-error transition-colors" title="Hapus">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- Banner Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-slate-100 flex flex-col sm:flex-row gap-4 group hover:shadow-md transition-all">
+<div class="flex items-center pr-2">
+<span class="material-symbols-outlined text-slate-300 drag-handle hover:text-slate-500" data-icon="drag_indicator">drag_indicator</span>
+</div>
+<div class="w-full sm:w-48 h-32 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100 border border-slate-100">
+<img alt="Announcement Banner" class="w-full h-full object-cover" data-alt="A sleek digital banner announcing an upcoming science competition. The background features high-tech motifs like DNA helixes and geometric structures in deep navy and electric blue tones. Professional typography highlights the dates and prizes. The mood is intellectually stimulating and modern, fitting for a top-tier academic institution." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPQ83-AwA-4DsybNDNpBjoklDiaMQ3Bo98f5V6O7UHYJt6sr6Tw0FKxsg9ObBItiyjRYvV3k3QsndVx09dYmpVToL_8GKv96P_7CtYOdRPczNFZWHOz5m4VHKKoykBsVmNfdcyeWE_lTNFhTwWgZzmqiMnp0bgeJIPua_dhyQ_FLzaGMcef2IYD71r7sG9zslYdkXWtzucynXejeKN9Kx948mAFp5qlKSZTzEvcqhFrVT8E8skpNwfHCSSvbisU9Ot3fcHEYuflINU"/>
+</div>
+<div class="flex-1 flex flex-col justify-between py-1">
+<div>
+<div class="flex items-center justify-between mb-1">
+<h3 class="font-h3 text-lg text-primary">Kompetisi Sains Nasional</h3>
+<div class="flex items-center gap-2">
+<span class="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full">Nonaktif</span>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2 text-xs text-secondary">
+<span class="material-symbols-outlined text-sm" data-icon="link">link</span>
+<span>Tautan: /ksn-2024</span>
+</div>
+<div class="flex items-center gap-2 text-xs text-secondary">
+<span class="material-symbols-outlined text-sm" data-icon="calendar_today">calendar_today</span>
+<span>Diunggah: 05 Feb 2024</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between mt-4">
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-lg hover:bg-slate-100 text-secondary transition-colors">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-red-50 text-error transition-colors">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- Banner Card 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm border border-slate-100 flex flex-col sm:flex-row gap-4 group hover:shadow-md transition-all">
+<div class="flex items-center pr-2">
+<span class="material-symbols-outlined text-slate-300 drag-handle hover:text-slate-500" data-icon="drag_indicator">drag_indicator</span>
+</div>
+<div class="w-full sm:w-48 h-32 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100 border border-slate-100">
+<img alt="Facility Banner" class="w-full h-full object-cover" data-alt="An expansive panoramic photograph of a state-of-the-art school library. The image shows tall wooden bookshelves, ergonomic study pods, and large floor-to-ceiling windows letting in natural sunlight. The atmosphere is peaceful and scholarly, emphasizing the school's commitment to providing excellent learning resources. The photography is professional with a warm, natural aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBX4tbfwQRZLZ7i4Sn7eIezpnecvWcPOH0LS9IdEuCY8VbC8NwiGRL1nbvz8fmLci3S-q6N7B7VSdJkKAwSOw6lXQf-KIXCw0WVI0wEUeHTdqQUTM0MRIVgJGDJmWF-Pgob0EVDlji1zl6draH4udIIUoYMVl9Vf8tnKZQ2gVKvppaihoX_xdG78RBNLJTtpOfSwfpHXRydcWIDZQAnqKoaaQP0OvpWfq0ba8tvlhsmMXMuRlvk-qGXUsXtC570mPZlibfnyW5TLDWh"/>
+</div>
+<div class="flex-1 flex flex-col justify-between py-1">
+<div>
+<div class="flex items-center justify-between mb-1">
+<h3 class="font-h3 text-lg text-primary">Fasilitas Perpustakaan Digital</h3>
+<div class="flex items-center gap-2">
+<span class="text-xs font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">Aktif</span>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2 text-xs text-secondary">
+<span class="material-symbols-outlined text-sm" data-icon="link">link</span>
+<span>Tautan: /fasilitas/perpus</span>
+</div>
+<div class="flex items-center gap-2 text-xs text-secondary">
+<span class="material-symbols-outlined text-sm" data-icon="calendar_today">calendar_today</span>
+<span>Diunggah: 20 Jan 2024</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between mt-4">
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-lg hover:bg-slate-100 text-secondary transition-colors">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-red-50 text-error transition-colors">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Sidebar: Stats and Configuration (4 Columns) -->
+<div class="col-span-12 lg:col-span-4 space-y-gutter">
+<!-- Stats Card -->
+<div class="bg-primary-container text-white p-6 rounded-xl shadow-lg relative overflow-hidden">
+<div class="relative z-10">
+<h4 class="font-label-caps text-label-caps text-on-primary-container mb-4">Statistik Slider</h4>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<p class="text-3xl font-bold">12</p>
+<p class="text-xs text-on-primary-container opacity-80">Total Banner</p>
+</div>
+<div>
+<p class="text-3xl font-bold text-green-300">8</p>
+<p class="text-xs text-on-primary-container opacity-80">Sedang Aktif</p>
+</div>
+</div>
+<div class="mt-6 pt-4 border-t border-white/10">
+<p class="text-sm font-medium mb-2">Penyimpanan Terpakai</p>
+<div class="w-full bg-blue-900/40 rounded-full h-2">
+<div class="bg-white h-2 rounded-full" style="width: 45%"></div>
+</div>
+<p class="text-[10px] mt-1 text-right">4.5 GB / 10 GB</p>
+</div>
+</div>
+<div class="absolute -right-4 -bottom-4 opacity-10">
+<span class="material-symbols-outlined text-[120px]" data-icon="analytics" style="font-variation-settings: 'FILL' 1;">analytics</span>
+</div>
+</div>
+<!-- Config Panel -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm border border-slate-100">
+<h4 class="font-h3 text-lg text-on-surface mb-4">Konfigurasi Global</h4>
+<div class="space-y-4">
+<div>
+<label class="block text-sm font-semibold text-secondary mb-2">Kecepatan Transisi (detik)</label>
+<select class="w-full bg-background border-slate-200 rounded-lg text-sm py-2 px-3 focus:ring-primary focus:border-primary">
+<option>3 Detik</option>
+<option selected="">5 Detik</option>
+<option>7 Detik</option>
+<option>Manual Only</option>
+</select>
+</div>
+<div>
+<label class="block text-sm font-semibold text-secondary mb-2">Animasi Slider</label>
+<div class="grid grid-cols-2 gap-2">
+<button class="px-3 py-2 text-xs font-bold border-2 border-primary bg-blue-50 text-primary rounded-lg">Slide</button>
+<button class="px-3 py-2 text-xs font-bold border-2 border-transparent bg-slate-50 text-slate-500 rounded-lg hover:bg-slate-100">Fade</button>
+</div>
+</div>
+<div class="pt-4 flex items-center justify-between">
+<span class="text-sm font-semibold text-secondary">Tampilkan Navigasi Panah</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+<button class="w-full mt-6 py-3 border border-slate-200 rounded-lg text-sm font-bold text-secondary hover:bg-slate-50 transition-all">
+                            Simpan Pengaturan
+                        </button>
+</div>
+<!-- Tip Card -->
+<div class="bg-yellow-50 border border-yellow-100 p-4 rounded-xl">
+<div class="flex gap-3">
+<span class="material-symbols-outlined text-yellow-600" data-icon="tips_and_updates">tips_and_updates</span>
+<div>
+<p class="text-sm font-bold text-yellow-800">Tips Optimasi</p>
+<p class="text-xs text-yellow-700 mt-1 leading-relaxed">Gunakan gambar dengan rasio 16:9 (minimal 1920x1080px) untuk hasil visual terbaik di semua perangkat.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bulk Actions Floating Bar (Hidden by default, shown when items selected) -->
+<div class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-4 rounded-full shadow-2xl flex items-center gap-8 z-40 hidden">
+<p class="text-sm font-medium"><span class="text-blue-400 font-bold">2</span> Banner terpilih</p>
+<div class="h-6 w-[1px] bg-slate-700"></div>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-2 text-sm hover:text-blue-400 transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="visibility_off">visibility_off</span> Nonaktifkan
+                    </button>
+<button class="flex items-center gap-2 text-sm text-red-400 hover:text-red-300 transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="delete">delete</span> Hapus
+                    </button>
+</div>
+<button class="p-1 hover:bg-slate-800 rounded-full">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+</div>
+</main>
+</body></html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-high": "#e8e7f1",
+                    "outline-variant": "#c4c5d5",
+                    "secondary-container": "#e0e3e5",
+                    "on-surface-variant": "#444653",
+                    "secondary-fixed-dim": "#c4c7c9",
+                    "on-secondary": "#ffffff",
+                    "on-tertiary-fixed": "#380d00",
+                    "primary": "#00288e",
+                    "surface": "#fbf8ff",
+                    "primary-fixed": "#dde1ff",
+                    "primary-container": "#1e40af",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary-fixed-dim": "#ffb59a",
+                    "tertiary-container": "#872d00",
+                    "surface-container-low": "#f4f2fc",
+                    "surface-container": "#eeedf7",
+                    "surface-dim": "#dad9e3",
+                    "on-surface": "#1a1b22",
+                    "inverse-primary": "#b8c4ff",
+                    "on-secondary-container": "#626567",
+                    "secondary-fixed": "#e0e3e5",
+                    "surface-bright": "#fbf8ff",
+                    "on-primary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "surface-tint": "#3755c3",
+                    "background": "#fbf8ff",
+                    "inverse-on-surface": "#f1f0fa",
+                    "on-tertiary": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "on-background": "#1a1b22",
+                    "inverse-surface": "#2f3037",
+                    "error": "#ba1a1a",
+                    "secondary": "#5c5f61",
+                    "surface-container-highest": "#e3e1eb",
+                    "primary-fixed-dim": "#b8c4ff",
+                    "surface-variant": "#e3e1eb",
+                    "tertiary": "#611e00",
+                    "on-tertiary-container": "#ffa583",
+                    "on-primary-container": "#a8b8ff",
+                    "error-container": "#ffdad6",
+                    "on-secondary-fixed": "#191c1e",
+                    "on-primary-fixed-variant": "#173bab",
+                    "on-secondary-fixed-variant": "#444749",
+                    "tertiary-fixed": "#ffdbce",
+                    "outline": "#757684",
+                    "on-tertiary-fixed-variant": "#802a00",
+                    "on-primary-fixed": "#001453"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "container-padding": "32px",
+                    "stack-sm": "12px",
+                    "stack-lg": "48px",
+                    "unit": "8px",
+                    "stack-md": "24px"
+            },
+            "fontFamily": {
+                    "body-md": ["Inter"],
+                    "label-caps": ["Inter"],
+                    "h1": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "h3": ["Inter"],
+                    "h2": ["Inter"],
+                    "button": ["Inter"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "h1": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                    "h3": ["24px", {"lineHeight": "1.4", "letterSpacing": "0", "fontWeight": "600"}],
+                    "h2": ["30px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "button": ["16px", {"lineHeight": "1.0", "letterSpacing": "0", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background font-body-md text-on-background">
+<!-- SideNavBar (Authority: JSON & Contextual mapping) -->
+<aside class="fixed left-0 top-0 h-full w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col h-screen py-6 font-inter antialiased z-50">
+<div class="px-6 mb-8 flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-white" data-icon="school">school</span>
+</div>
+<span class="text-xl font-bold text-blue-900 dark:text-white">Admin Panel</span>
+</div>
+<nav class="flex-1 space-y-1 px-4">
+<!-- Active: Berita (Exact Match) -->
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-blue-700 dark:text-blue-400 font-semibold border-r-4 border-blue-700 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20" href="#">
+<span class="material-symbols-outlined" data-icon="news">news</span>
+<span>Berita</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="campaign">campaign</span>
+<span>Pengumuman</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+<span>Profil Sekolah</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span>Guru &amp; Staff</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="collections">collections</span>
+<span>Galeri</span>
+</a>
+</nav>
+<div class="px-4 mt-auto border-t pt-6 border-slate-200 dark:border-slate-800">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span>Logout</span>
+</a>
+</div>
+</aside>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 left-64 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md flex justify-between items-center h-16 px-8 border-b border-slate-200 dark:border-slate-800 z-40 transition-all duration-200 ease-in-out shadow-sm dark:shadow-none">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-primary focus:bg-white transition-all" placeholder="Cari konten atau menu..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<button class="relative p-2 text-slate-500 hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-2 text-slate-500 hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+<div class="flex items-center gap-3 pl-6 border-l border-slate-200">
+<div class="text-right">
+<p class="text-sm font-semibold text-on-surface">Admin Profile</p>
+<p class="text-[11px] text-slate-500">Super Admin</p>
+</div>
+<img alt="User Avatar" class="w-10 h-10 rounded-full border-2 border-primary-container" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGtAHnyPSujWnH3qV6OTLVYsIAlNdldlMVeY1i-Mtmt3NyL04UYnp3Qv0YoWTOOTYd5mhrxIGVfFWaLnwUtqvf8PYCIx_-K9vN3dgqdBPjaPQhAMrpHw3ufcIkFw2KwJ0tLG2XKtMzMuOTPu4rlJnTYRlNd0UsUQF_wV4PGBoWYlJ0kcKKzNKtvNXPVqfM3IMpd083oMj733jkpJaolF871vojr4Q9kfoEWf1kBRDZlXLFIYJjjIX6pyf47kmK1VHuaPYv7_V0yS8W"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="ml-64 pt-16 min-h-screen">
+<div class="max-w-[1440px] mx-auto p-gutter lg:p-container-padding">
+<!-- Page Header -->
+<div class="flex items-center justify-between mb-stack-lg">
+<div>
+<nav class="flex items-center gap-2 text-sm text-slate-500 mb-2">
+<a class="hover:text-primary" href="#">CMS Sekolah</a>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<a class="hover:text-primary" href="#">Berita</a>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span class="text-on-surface font-medium">Tambah Berita Baru</span>
+</nav>
+<h1 class="font-h1 text-h1 text-on-surface">Buat Berita Baru</h1>
+</div>
+<div class="flex gap-4">
+<button class="flex items-center gap-2 px-6 py-3 rounded-lg font-button text-primary border border-outline hover:bg-slate-50 transition-colors">
+<span class="material-symbols-outlined">visibility</span> Pratinjau
+                    </button>
+</div>
+</div>
+<!-- Content Grid -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Left Column: Primary Editor -->
+<div class="col-span-12 lg:col-span-8 space-y-gutter">
+<!-- Title & Slug Card -->
+<div class="bg-white rounded-xl shadow-[0_4px_20px_rgba(30,64,175,0.04)] p-stack-md border border-slate-200">
+<div class="space-y-4">
+<div>
+<label class="block text-sm font-bold text-on-surface mb-2">Judul Berita</label>
+<input class="w-full text-2xl font-semibold border-slate-200 rounded-lg focus:ring-2 focus:ring-primary-container focus:border-primary-container p-4" placeholder="Masukkan judul berita yang menarik..." type="text"/>
+</div>
+<div class="flex items-center gap-2 text-sm">
+<span class="text-slate-500 font-medium">Slug:</span>
+<span class="px-2 py-1 bg-slate-100 rounded text-slate-600">domain-sekolah.sch.id/berita/</span>
+<input class="flex-1 border-none bg-transparent p-0 text-primary font-medium focus:ring-0" type="text" value="judul-berita-otomatis"/>
+<button class="p-1 hover:bg-slate-100 rounded">
+<span class="material-symbols-outlined text-sm">edit</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Editor Card -->
+<div class="bg-white rounded-xl shadow-[0_4px_20px_rgba(30,64,175,0.04)] border border-slate-200 overflow-hidden">
+<!-- MS Word style Toolbar -->
+<div class="bg-slate-50 border-b border-slate-200 p-2 flex flex-wrap gap-1">
+<div class="flex border-r border-slate-300 pr-2 mr-2">
+<select class="bg-transparent border-none text-sm font-medium focus:ring-0">
+<option>Normal Text</option>
+<option>Heading 1</option>
+<option>Heading 2</option>
+<option>Heading 3</option>
+</select>
+</div>
+<div class="flex gap-1 pr-2 border-r border-slate-300 mr-2">
+<button class="p-2 hover:bg-white rounded shadow-sm transition-all" title="Bold"><span class="material-symbols-outlined">format_bold</span></button>
+<button class="p-2 hover:bg-white rounded shadow-sm transition-all" title="Italic"><span class="material-symbols-outlined">format_italic</span></button>
+<button class="p-2 hover:bg-white rounded shadow-sm transition-all" title="Underline"><span class="material-symbols-outlined">format_underlined</span></button>
+<button class="p-2 hover:bg-white rounded shadow-sm transition-all" title="Strikethrough"><span class="material-symbols-outlined">strikethrough_s</span></button>
+</div>
+<div class="flex gap-1 pr-2 border-r border-slate-300 mr-2">
+<button class="p-2 hover:bg-white rounded shadow-sm transition-all"><span class="material-symbols-outlined">format_align_left</span></button>
+<button class="p-2 hover:bg-white rounded shadow-sm transition-all"><span class="material-symbols-outlined">format_align_center</span></button>
+<button class="p-2 hover:bg-white rounded shadow-sm transition-all"><span class="material-symbols-outlined">format_list_bulleted</span></button>
+<button class="p-2 hover:bg-white rounded shadow-sm transition-all"><span class="material-symbols-outlined">format_list_numbered</span></button>
+</div>
+<div class="flex gap-1">
+<button class="p-2 hover:bg-white rounded shadow-sm transition-all"><span class="material-symbols-outlined">link</span></button>
+<button class="p-2 hover:bg-white rounded shadow-sm transition-all"><span class="material-symbols-outlined">image</span></button>
+<button class="p-2 hover:bg-white rounded shadow-sm transition-all"><span class="material-symbols-outlined">table_chart</span></button>
+<button class="p-2 hover:bg-white rounded shadow-sm transition-all"><span class="material-symbols-outlined">code</span></button>
+</div>
+</div>
+<!-- Canvas Area -->
+<div class="min-h-[500px] p-8 focus:outline-none bg-white text-lg leading-relaxed text-on-surface-variant" contenteditable="true">
+                            Mulai menulis berita sekolah Anda di sini...
+                        </div>
+<!-- Footer Info -->
+<div class="bg-slate-50 px-6 py-2 border-t border-slate-200 flex justify-between text-[12px] text-slate-500">
+<span>Karakter: 0 | Kata: 0</span>
+<span>Auto-save terakhir: 10:45 AM</span>
+</div>
+</div>
+<!-- Upload Thumbnail -->
+<div class="bg-white rounded-xl shadow-[0_4px_20px_rgba(30,64,175,0.04)] p-stack-md border border-slate-200">
+<h3 class="text-sm font-bold text-on-surface mb-4">Thumbnail Berita</h3>
+<div class="border-2 border-dashed border-slate-200 rounded-xl p-8 flex flex-col items-center justify-center hover:bg-blue-50/30 transition-all group cursor-pointer">
+<div class="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary text-3xl">cloud_upload</span>
+</div>
+<p class="text-on-surface font-semibold">Klik untuk upload atau seret gambar ke sini</p>
+<p class="text-slate-500 text-sm mt-1">PNG, JPG up to 10MB (Rekomendasi 1200x630px)</p>
+</div>
+</div>
+</div>
+<!-- Right Column: Settings -->
+<aside class="col-span-12 lg:col-span-4 space-y-gutter">
+<!-- Publishing Card -->
+<div class="bg-white rounded-xl shadow-[0_4px_20px_rgba(30,64,175,0.04)] border border-slate-200 overflow-hidden">
+<div class="p-6 border-b border-slate-100 flex items-center justify-between">
+<h3 class="text-sm font-bold text-on-surface uppercase tracking-wider">Pengaturan Publikasi</h3>
+<span class="px-2 py-1 bg-slate-100 text-slate-600 rounded text-[10px] font-bold uppercase tracking-widest">Draft</span>
+</div>
+<div class="p-6 space-y-5">
+<div>
+<label class="block text-xs font-bold text-slate-500 mb-2 uppercase">Status</label>
+<select class="w-full border-slate-200 rounded-lg focus:ring-primary">
+<option>Draft</option>
+<option>Menunggu Review</option>
+<option>Terbit</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-500 mb-2 uppercase">Jadwal Tayang</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">calendar_today</span>
+<input class="w-full pl-10 border-slate-200 rounded-lg focus:ring-primary text-sm" type="datetime-local"/>
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-500 mb-2 uppercase">Penulis</label>
+<select class="w-full border-slate-200 rounded-lg focus:ring-primary">
+<option>Administrator Sekolah</option>
+<option>Bpk. Ahmad Suherman (Kesiswaan)</option>
+<option>Ibu Rina Amalia (Humas)</option>
+</select>
+</div>
+</div>
+<div class="p-6 bg-slate-50 border-t border-slate-100 space-y-3">
+<button class="w-full py-3 px-4 rounded-lg bg-white border border-outline text-primary font-button hover:bg-slate-100 transition-colors">
+                                Simpan ke Draft
+                            </button>
+<button class="w-full py-3 px-4 rounded-lg bg-primary text-white font-button hover:bg-blue-900 shadow-md shadow-blue-200 transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">send</span> Publikasikan Sekarang
+                            </button>
+</div>
+</div>
+<!-- Taxonomy Card -->
+<div class="bg-white rounded-xl shadow-[0_4px_20px_rgba(30,64,175,0.04)] border border-slate-200 p-6">
+<h3 class="text-sm font-bold text-on-surface mb-4 uppercase tracking-wider">Kategori &amp; Tag</h3>
+<div class="space-y-4">
+<div>
+<label class="block text-xs font-bold text-slate-500 mb-2 uppercase">Kategori</label>
+<select class="w-full border-slate-200 rounded-lg focus:ring-primary">
+<option>Kegiatan Sekolah</option>
+<option>Prestasi Siswa</option>
+<option>Pengumuman Akademik</option>
+<option>Berita Umum</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-500 mb-2 uppercase">Tag (Pisahkan dengan koma)</label>
+<input class="w-full border-slate-200 rounded-lg focus:ring-primary text-sm" placeholder="e.g. olimpiade, juara, smathing" type="text"/>
+<div class="flex flex-wrap gap-2 mt-3">
+<span class="flex items-center gap-1 px-3 py-1 bg-blue-50 text-primary text-[11px] font-bold rounded-full">#Pendidikan <span class="material-symbols-outlined text-[12px] cursor-pointer">close</span></span>
+<span class="flex items-center gap-1 px-3 py-1 bg-blue-50 text-primary text-[11px] font-bold rounded-full">#Siswa <span class="material-symbols-outlined text-[12px] cursor-pointer">close</span></span>
+</div>
+</div>
+</div>
+</div>
+<!-- SEO Card -->
+<div class="bg-white rounded-xl shadow-[0_4px_20px_rgba(30,64,175,0.04)] border border-slate-200 p-6">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-sm font-bold text-on-surface uppercase tracking-wider">Optimasi SEO</h3>
+<span class="material-symbols-outlined text-green-500" title="SEO Score Good">check_circle</span>
+</div>
+<div class="space-y-4">
+<div>
+<label class="block text-xs font-bold text-slate-500 mb-1 uppercase">SEO Title</label>
+<input class="w-full border-slate-200 rounded-lg focus:ring-primary text-sm" placeholder="Judul untuk pencarian Google..." type="text"/>
+<div class="w-full bg-slate-100 h-1 mt-1 rounded-full overflow-hidden">
+<div class="bg-green-500 h-full" style="width: 75%"></div>
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-500 mb-1 uppercase">Meta Description</label>
+<textarea class="w-full border-slate-200 rounded-lg focus:ring-primary text-sm" placeholder="Ringkasan singkat isi berita untuk hasil pencarian..." rows="3"></textarea>
+<p class="text-[10px] text-slate-400 mt-1">Rekomendasi: 150-160 karakter.</p>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</div>
+</main>
+<!-- FAB Suppression: Contextually we stay focused on form -->
+</body></html>

@@ -1,0 +1,8 @@
+name = "cms-dashboard"
+compatibility_date = "2025-05-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "./dist"
+
+[vars]
+# Environment variables yang non-rahasia bisa ditaruh di sini.
+# Untuk secret (token, API key), gunakan: npx wrangler pages secret put <NAME>

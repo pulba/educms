@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-high": "#e8e7f1",
+                    "outline-variant": "#c4c5d5",
+                    "secondary-container": "#e0e3e5",
+                    "on-surface-variant": "#444653",
+                    "secondary-fixed-dim": "#c4c7c9",
+                    "on-secondary": "#ffffff",
+                    "on-tertiary-fixed": "#380d00",
+                    "primary": "#00288e",
+                    "surface": "#fbf8ff",
+                    "primary-fixed": "#dde1ff",
+                    "primary-container": "#1e40af",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary-fixed-dim": "#ffb59a",
+                    "tertiary-container": "#872d00",
+                    "surface-container-low": "#f4f2fc",
+                    "surface-container": "#eeedf7",
+                    "surface-dim": "#dad9e3",
+                    "on-surface": "#1a1b22",
+                    "inverse-primary": "#b8c4ff",
+                    "on-secondary-container": "#626567",
+                    "secondary-fixed": "#e0e3e5",
+                    "surface-bright": "#fbf8ff",
+                    "on-primary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "surface-tint": "#3755c3",
+                    "background": "#fbf8ff",
+                    "inverse-on-surface": "#f1f0fa",
+                    "on-tertiary": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "on-background": "#1a1b22",
+                    "inverse-surface": "#2f3037",
+                    "error": "#ba1a1a",
+                    "secondary": "#5c5f61",
+                    "surface-container-highest": "#e3e1eb",
+                    "primary-fixed-dim": "#b8c4ff",
+                    "surface-variant": "#e3e1eb",
+                    "tertiary": "#611e00",
+                    "on-tertiary-container": "#ffa583",
+                    "on-primary-container": "#a8b8ff",
+                    "error-container": "#ffdad6",
+                    "on-secondary-fixed": "#191c1e",
+                    "on-primary-fixed-variant": "#173bab",
+                    "on-secondary-fixed-variant": "#444749",
+                    "tertiary-fixed": "#ffdbce",
+                    "outline": "#757684",
+                    "on-tertiary-fixed-variant": "#802a00",
+                    "on-primary-fixed": "#001453"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "container-padding": "32px",
+                    "stack-sm": "12px",
+                    "stack-lg": "48px",
+                    "unit": "8px",
+                    "stack-md": "24px"
+            },
+            "fontFamily": {
+                    "body-md": ["Inter"],
+                    "label-caps": ["Inter"],
+                    "h1": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "h3": ["Inter"],
+                    "h2": ["Inter"],
+                    "button": ["Inter"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "h1": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                    "h3": ["24px", {"lineHeight": "1.4", "letterSpacing": "0", "fontWeight": "600"}],
+                    "h2": ["30px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "button": ["16px", {"lineHeight": "1.0", "letterSpacing": "0", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-background antialiased">
+<!-- SideNavBar Shell -->
+<aside class="fixed left-0 top-0 h-full w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col py-6 z-50">
+<div class="px-6 mb-8 flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-white" data-icon="school">school</span>
+</div>
+<div>
+<h1 class="text-xl font-bold text-blue-900 dark:text-white leading-tight">Admin Panel</h1>
+<p class="text-xs text-slate-500 font-medium">School CMS</p>
+</div>
+</div>
+<nav class="flex-1 px-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-3 text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="news">news</span>
+<span class="font-medium">Berita</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="campaign">campaign</span>
+<span class="font-medium">Pengumuman</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+<span class="font-medium">Profil Sekolah</span>
+</a>
+<!-- Active Navigation -->
+<a class="flex items-center gap-3 px-3 py-3 text-blue-700 dark:text-blue-400 font-semibold border-r-4 border-blue-700 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20 transition-colors rounded-l-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-medium">Guru &amp; Staff</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="collections">collections</span>
+<span class="font-medium">Galeri</span>
+</a>
+</nav>
+<div class="px-3 border-t border-slate-100 dark:border-slate-800 pt-4 space-y-1">
+<a class="flex items-center gap-3 px-3 py-3 text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-medium text-sm">Settings</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-error hover:bg-error-container/20 transition-colors rounded-lg group" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="font-medium text-sm">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="ml-64 min-h-screen">
+<!-- TopNavBar Shell -->
+<header class="sticky top-0 z-40 flex justify-between items-center h-16 px-8 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
+<div class="flex items-center w-full max-w-xl">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" data-icon="search">search</span>
+<input class="w-full bg-slate-50 border-none rounded-lg py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-primary focus:bg-white transition-all" placeholder="Search teacher data..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-3">
+<button class="relative p-2 text-slate-500 hover:text-primary transition-all duration-200 ease-in-out">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-2 text-slate-500 hover:text-primary transition-all duration-200 ease-in-out">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+</div>
+<div class="h-8 w-[1px] bg-slate-200 dark:bg-slate-700"></div>
+<div class="flex items-center gap-3 cursor-pointer group">
+<div class="text-right">
+<p class="text-xs font-semibold text-on-surface">Admin Profile</p>
+<p class="text-[10px] text-slate-500">Administrator</p>
+</div>
+<img alt="User Avatar" class="w-10 h-10 rounded-full border-2 border-primary-container object-cover" data-alt="A professional headshot of a school administrator in a clean light-mode setting. The lighting is soft and high-key, emphasizing a professional yet approachable demeanor. He is wearing a dark navy blazer over a crisp white shirt. The background is a blurred, modern office environment with hints of primary blue branding elements." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDu8IgnI_lM5xzXe0Z_v2b-K6HsqNaHcNdHLSDpeb2jko6BRFn86tWCSpzdvj6vH5eKSYc-EyWaQbHC-gY7_1TwhFMISsCrx817fD3dK75NVh5EVbpNlcuA01OFFGkWrmd95IThYq9T1Ka6YjoD9xMVMmY4dWm71lNJmOB5IUt0yKrns_2yYtMHLUegfAAoThivZHjBgLm0HyeORCiPZUN6Ic6naiqJQilSoYM5WyBsOKm2GvKb8HdahoYVrb2nmquEe7Pgk3sc3_H-"/>
+</div>
+</div>
+</header>
+<!-- Content Area -->
+<div class="p-container-padding">
+<!-- Header Section -->
+<div class="flex justify-between items-end mb-stack-lg">
+<div>
+<h2 class="font-h2 text-h2 text-on-surface mb-2">Guru &amp; Staff</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Kelola data seluruh pengajar dan staf operasional sekolah Anda.</p>
+</div>
+<button class="flex items-center gap-2 bg-primary text-white font-button text-button px-6 py-3 rounded-lg hover:bg-blue-900 transition-all shadow-md hover:shadow-lg">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                    Tambah Guru
+                </button>
+</div>
+<!-- Dashboard Stats Quick Grid -->
+<div class="grid grid-cols-4 gap-gutter mb-stack-lg">
+<div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+<div class="w-12 h-12 bg-blue-50 text-primary flex items-center justify-center rounded-xl">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+</div>
+<div>
+<p class="text-sm font-medium text-slate-500">Total Guru</p>
+<p class="text-2xl font-bold text-on-surface">128</p>
+</div>
+</div>
+<div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+<div class="w-12 h-12 bg-green-50 text-green-600 flex items-center justify-center rounded-xl">
+<span class="material-symbols-outlined" data-icon="how_to_reg">how_to_reg</span>
+</div>
+<div>
+<p class="text-sm font-medium text-slate-500">Hadir Hari Ini</p>
+<p class="text-2xl font-bold text-on-surface">122</p>
+</div>
+</div>
+<div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+<div class="w-12 h-12 bg-purple-50 text-purple-600 flex items-center justify-center rounded-xl">
+<span class="material-symbols-outlined" data-icon="history_edu">history_edu</span>
+</div>
+<div>
+<p class="text-sm font-medium text-slate-500">Mata Pelajaran</p>
+<p class="text-2xl font-bold text-on-surface">34</p>
+</div>
+</div>
+<div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+<div class="w-12 h-12 bg-orange-50 text-orange-600 flex items-center justify-center rounded-xl">
+<span class="material-symbols-outlined" data-icon="engineering">engineering</span>
+</div>
+<div>
+<p class="text-sm font-medium text-slate-500">Total Staff</p>
+<p class="text-2xl font-bold text-on-surface">45</p>
+</div>
+</div>
+</div>
+<!-- Hybrid Table Container -->
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+<div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+<div class="flex gap-4">
+<div class="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-600 cursor-pointer">
+<span class="material-symbols-outlined text-sm" data-icon="filter_list">filter_list</span>
+                            Filter
+                        </div>
+<div class="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-600 cursor-pointer">
+<span class="material-symbols-outlined text-sm" data-icon="sort">sort</span>
+                            Urutkan
+                        </div>
+</div>
+<div class="text-sm text-slate-500">Menampilkan <span class="font-bold text-on-surface">10</span> dari <span class="font-bold text-on-surface">128</span> Guru</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-slate-50 border-b border-slate-100">
+<th class="px-8 py-4 font-label-caps text-label-caps text-slate-500 uppercase tracking-wider">Foto &amp; Nama</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-slate-500 uppercase tracking-wider">NIP</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-slate-500 uppercase tracking-wider">Jabatan</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-slate-500 uppercase tracking-wider">Mata Pelajaran</th>
+<th class="px-8 py-4 font-label-caps text-label-caps text-slate-500 uppercase tracking-wider text-right">Aksi</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-50">
+<!-- Teacher Row 1 -->
+<tr class="hover:bg-slate-50/80 transition-colors group">
+<td class="px-8 py-6">
+<div class="flex items-center gap-4">
+<img alt="Guru Profile" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm ring-2 ring-slate-100" data-alt="A close-up professional portrait of a smiling female high school teacher with warm lighting. She has a scholarly look, wearing stylish glasses and a light grey sweater. The background is a softly out-of-focus modern library filled with books. The overall aesthetic is bright, corporate, and clean, matching the minimalist school management theme." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLLoSNGqfjm2fZZaMvFWuca_VRilLuHNCCbF0SSLbnwqvVLZOMDWsToRXc-Fq4pfk6y9AlfYYqTsOGuVsXi_3ADIvsQolXvMq9ikul4UmxmTLiKv3rbG6UoE9IR7fzPBHMtHjuTtMreKuHgNbfga_5b3NqamNiivVXbI4r617KPvoFjMbXuTp1KMS1O0zKEAjYbrqIk3Ve9QPFk1hpU5bCUxtmvkCbbwXfkwjTEOhHDEbf6YmClxWFOpaormzlkeEqj-2LWhKXazmo"/>
+<div>
+<p class="font-bold text-on-surface group-hover:text-primary transition-colors">Dian Sastro, M.Pd</p>
+<p class="text-xs text-slate-500">dian.sastro@schoolcms.id</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-6 font-body-md text-sm text-slate-600">19850312 201001 2 003</td>
+<td class="px-6 py-6">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700">Guru Tetap</span>
+</td>
+<td class="px-6 py-6">
+<div class="flex gap-1 flex-wrap">
+<span class="px-2 py-1 bg-slate-100 text-slate-700 rounded text-[10px] font-bold">Matematika</span>
+<span class="px-2 py-1 bg-slate-100 text-slate-700 rounded text-[10px] font-bold">Fisika</span>
+</div>
+</td>
+<td class="px-8 py-6 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-all" title="Edit Data">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-error hover:bg-error/10 rounded-lg transition-all" title="Hapus Data">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Teacher Row 2 -->
+<tr class="hover:bg-slate-50/80 transition-colors group">
+<td class="px-8 py-6">
+<div class="flex items-center gap-4">
+<img alt="Guru Profile" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm ring-2 ring-slate-100" data-alt="A sharp and vibrant professional headshot of a male history teacher with a friendly expression. He is wearing a modern casual blazer and standing against a minimalist light blue wall. The lighting is crisp and even, highlighting his features clearly for a modern UI profile. The mood is dependable and professional, consistent with a high-end educational platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7xVum7djquldqv7iaxl1rmzngSsoLd7iRPwsW2EiturHc2YHdGJ_Y7-xo7ckfubevqk9ABRmn18bOajBrz7YzoYGvVqY8y65tgs98Sss_bfU3VxKKGf50QWle5KXe9ogmS3R-7cysgUdJYDvddvvsS2nXHCBvbsVl1CGJH1BBJl209xli7o3BwXzgAANF1CpkLFQqnTTrGFbET280qkoJf6Ro6Trwd6EZIpnM3BYEp2WFU9jWu1C4hE-MTszO0FI5DXds_i68aJpI"/>
+<div>
+<p class="font-bold text-on-surface group-hover:text-primary transition-colors">Budi Santoso, S.Kom</p>
+<p class="text-xs text-slate-500">budi.s@schoolcms.id</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-6 font-body-md text-sm text-slate-600">19900522 201503 1 012</td>
+<td class="px-6 py-6">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700">Kepala Lab</span>
+</td>
+<td class="px-6 py-6">
+<div class="flex gap-1 flex-wrap">
+<span class="px-2 py-1 bg-slate-100 text-slate-700 rounded text-[10px] font-bold">Informatika</span>
+</div>
+</td>
+<td class="px-8 py-6 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-all">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-error hover:bg-error/10 rounded-lg transition-all">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Teacher Row 3 -->
+<tr class="hover:bg-slate-50/80 transition-colors group">
+<td class="px-8 py-6">
+<div class="flex items-center gap-4">
+<img alt="Guru Profile" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm ring-2 ring-slate-100" data-alt="A brightly lit, professional portrait of a female English teacher in a modern, minimalist classroom. She has a welcoming smile and is wearing a elegant professional blouse. The overall style is high-contrast and minimalist, with a cool-toned color palette of blues and whites, echoing a corporate yet approachable educational management environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5OAG3QuaA7-6uiLrG3KJduv-WkDKtjFzCTIzml_Or0di5izfAObpLAa5gBAYsnhQJ2Yj5_gVogIDCgdjuTk1OlpTLfao-DmuD4s2tuLQ4M-AlW2qND_eRHF_vU5x_cZq_q9y0T47nSJSHpmur2K8A1DQJ9N9JzJpYC_-6Xt58ArFriaEpbKvtYXi99-SKjF1GlRPdp9LgbIwGkjjj4_QK-oKKX34jGDSo3mnaxn9MOHRXVIoHJRdiOAO2nr8_Jo5KvX5BGS0ug5D0"/>
+<div>
+<p class="font-bold text-on-surface group-hover:text-primary transition-colors">Siti Aminah, S.Pd</p>
+<p class="text-xs text-slate-500">siti.aminah@schoolcms.id</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-6 font-body-md text-sm text-slate-600">19881105 201201 2 001</td>
+<td class="px-6 py-6">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700">Guru Tetap</span>
+</td>
+<td class="px-6 py-6">
+<div class="flex gap-1 flex-wrap">
+<span class="px-2 py-1 bg-slate-100 text-slate-700 rounded text-[10px] font-bold">Bahasa Inggris</span>
+</div>
+</td>
+<td class="px-8 py-6 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-all">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-error hover:bg-error/10 rounded-lg transition-all">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Staff Row -->
+<tr class="hover:bg-slate-50/80 transition-colors group">
+<td class="px-8 py-6">
+<div class="flex items-center gap-4">
+<img alt="Staff Profile" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm ring-2 ring-slate-100" data-alt="A clean, professional headshot of a male administrative staff member. He is wearing a formal suit and a tie, looking organized and dependable. The lighting is bright and clear, set against a blurred background of a modern office space. The visual style is focused on high-legibility and professional minimalism, using primary blue as a subtle accent." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQMMfbIWUM6RbQ6DrbUSjVXWkC2XipWCDIPmXMSQ49XGE03G7fnG0uOIbJeBUmp9Tc06YToDVHiIN-dUkMOLkHBkEw-3Mic_T7oeOw3nKFqZiR2zjUqZY0_pNoMrALo7bVyqXYuHO1UvJ2SfL53jWGQAwFgdsktc606JVEwCtiW7MQPmB-tP5TbDLDrswOPp6-6fv58xvBfOcCRZcxzY5B8gd4A-odY4eYgRA6zCZGFiwOLJt0rCmPwH253XGSJiGIBlLofjosWWgc"/>
+<div>
+<p class="font-bold text-on-surface group-hover:text-primary transition-colors">Andi Wijaya</p>
+<p class="text-xs text-slate-500">andi.w@schoolcms.id</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-6 font-body-md text-sm text-slate-600">19920815 201802 1 007</td>
+<td class="px-6 py-6">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-orange-700">Administrasi</span>
+</td>
+<td class="px-6 py-6">
+<span class="text-xs text-slate-400 italic">Bukan Tenaga Pengajar</span>
+</td>
+<td class="px-8 py-6 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-all">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-error hover:bg-error/10 rounded-lg transition-all">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="p-6 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
+<button class="flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-primary disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined" data-icon="chevron_left">chevron_left</span>
+                        Sebelumnya
+                    </button>
+<div class="flex gap-2">
+<button class="w-8 h-8 rounded bg-primary text-white text-xs font-bold">1</button>
+<button class="w-8 h-8 rounded bg-white border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50">2</button>
+<button class="w-8 h-8 rounded bg-white border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50">3</button>
+<span class="px-1 py-1 text-slate-400">...</span>
+<button class="w-8 h-8 rounded bg-white border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50">13</button>
+</div>
+<button class="flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-primary">
+                        Berikutnya
+                        <span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+</body></html>

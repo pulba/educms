@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fbf8ff;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-container-high": "#e8e7f1",
+                      "outline-variant": "#c4c5d5",
+                      "secondary-container": "#e0e3e5",
+                      "on-surface-variant": "#444653",
+                      "secondary-fixed-dim": "#c4c7c9",
+                      "on-secondary": "#ffffff",
+                      "on-tertiary-fixed": "#380d00",
+                      "primary": "#00288e",
+                      "surface": "#fbf8ff",
+                      "primary-fixed": "#dde1ff",
+                      "primary-container": "#1e40af",
+                      "surface-container-lowest": "#ffffff",
+                      "tertiary-fixed-dim": "#ffb59a",
+                      "tertiary-container": "#872d00",
+                      "surface-container-low": "#f4f2fc",
+                      "surface-container": "#eeedf7",
+                      "surface-dim": "#dad9e3",
+                      "on-surface": "#1a1b22",
+                      "inverse-primary": "#b8c4ff",
+                      "on-secondary-container": "#626567",
+                      "secondary-fixed": "#e0e3e5",
+                      "surface-bright": "#fbf8ff",
+                      "on-primary": "#ffffff",
+                      "on-error": "#ffffff",
+                      "surface-tint": "#3755c3",
+                      "background": "#fbf8ff",
+                      "inverse-on-surface": "#f1f0fa",
+                      "on-tertiary": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "on-background": "#1a1b22",
+                      "inverse-surface": "#2f3037",
+                      "error": "#ba1a1a",
+                      "secondary": "#5c5f61",
+                      "surface-container-highest": "#e3e1eb",
+                      "primary-fixed-dim": "#b8c4ff",
+                      "surface-variant": "#e3e1eb",
+                      "tertiary": "#611e00",
+                      "on-tertiary-container": "#ffa583",
+                      "on-primary-container": "#a8b8ff",
+                      "error-container": "#ffdad6",
+                      "on-secondary-fixed": "#191c1e",
+                      "on-primary-fixed-variant": "#173bab",
+                      "on-secondary-fixed-variant": "#444749",
+                      "tertiary-fixed": "#ffdbce",
+                      "outline": "#757684",
+                      "on-tertiary-fixed-variant": "#802a00",
+                      "on-primary-fixed": "#001453"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "24px",
+                      "container-padding": "32px",
+                      "stack-sm": "12px",
+                      "stack-lg": "48px",
+                      "unit": "8px",
+                      "stack-md": "24px"
+              },
+              "fontSize": {
+                      "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                      "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                      "h1": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                      "h3": ["24px", {"lineHeight": "1.4", "letterSpacing": "0", "fontWeight": "600"}],
+                      "h2": ["30px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "button": ["16px", {"lineHeight": "1.0", "letterSpacing": "0", "fontWeight": "600"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="font-body-md text-on-background bg-background">
+<!-- Sidebar Component (Shared Components Mapping) -->
+<aside class="fixed left-0 top-0 h-full w-64 border-r border-slate-200 bg-white flex flex-col py-6 z-50">
+<div class="px-6 mb-8 flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-white">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+</div>
+<div>
+<h2 class="text-xl font-bold text-blue-900 leading-tight">Admin Panel</h2>
+<p class="text-[10px] uppercase tracking-wider text-outline">School CMS</p>
+</div>
+</div>
+<nav class="flex-1 px-4 space-y-1">
+<!-- Active Navigation State Applied: Dashboard -->
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-blue-700 font-semibold border-r-4 border-blue-700 bg-blue-50 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-button text-button">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-slate-50 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="news">news</span>
+<span class="font-button text-button">Berita</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-slate-50 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="campaign">campaign</span>
+<span class="font-button text-button">Pengumuman</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-slate-50 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+<span class="font-button text-button">Profil Sekolah</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-slate-50 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-button text-button">Guru &amp; Staff</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-slate-50 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="collections">collections</span>
+<span class="font-button text-button">Galeri</span>
+</a>
+</nav>
+<div class="mt-auto px-4 pt-6 border-t border-slate-100 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-slate-50 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-button text-button">Settings</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-error hover:bg-error-container/20 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="font-button text-button">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Top Navigation Component -->
+<header class="flex justify-between items-center h-16 px-8 ml-64 sticky top-0 bg-white/80 backdrop-blur-md border-b border-slate-200 z-40">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline-variant">search</span>
+<input class="w-full bg-surface-container-low border-none rounded-full py-2 pl-10 pr-4 focus:ring-2 focus:ring-primary-container text-sm" placeholder="Search data or news..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-3">
+<button class="relative p-2 text-on-surface-variant hover:bg-surface-container rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+</div>
+<div class="h-8 w-[1px] bg-outline-variant"></div>
+<div class="flex items-center gap-3 cursor-pointer">
+<div class="text-right">
+<p class="text-sm font-semibold text-on-surface">Admin Profile</p>
+<p class="text-xs text-outline">Super Admin</p>
+</div>
+<img alt="Admin Profile Avatar" class="w-10 h-10 rounded-full border-2 border-primary-container" data-alt="A professional headshot of a school administrator in a clean office setting, soft natural lighting from a window, high-key photography style with a focus on friendly and dependable character." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBl2rqlLXtZWCyBXSvUHEyw8wyiVnckCD_9zy3Ex2f4FO2W8jNboQP51AtLttgP-Zg2A6kr6B93rkoXfCZzwRakZQEOBBgwe1VA2KF8oMq_d67bFkRKP8poNfOmQ6gapXpMvC8ZeSgzc2xLaoHE84BhMhLUCWbBscCuYUgTQWDM5JeR9UuVwUgh3oTr8hMA7dmy-qI6bTl07ikt_U06NfrFtU5pwh65nAh91hBAzgkly7GoDPg6dig0DB8G8z3SP6mH6JePha5YzZZK"/>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="ml-64 p-container-padding max-w-[1440px]">
+<!-- Header Section -->
+<header class="mb-stack-lg">
+<h1 class="font-h1 text-h1 text-primary mb-2">Dashboard Utama</h1>
+<p class="font-body-lg text-body-lg text-secondary">Selamat datang kembali. Berikut adalah ringkasan performa CMS sekolah hari ini.</p>
+</header>
+<!-- 1. Stats Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter mb-stack-lg">
+<!-- Total Berita -->
+<div class="bg-white p-6 rounded-xl shadow-[0_4px_20px_rgba(30,64,175,0.04)] border border-slate-100">
+<div class="flex justify-between items-start mb-4">
+<div class="p-3 bg-primary/10 rounded-lg text-primary">
+<span class="material-symbols-outlined" data-icon="news">news</span>
+</div>
+<span class="text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded">+12%</span>
+</div>
+<p class="text-outline text-sm font-medium mb-1 uppercase tracking-wider">Total Berita</p>
+<h2 class="text-3xl font-bold text-on-surface">124</h2>
+</div>
+<!-- Draft -->
+<div class="bg-white p-6 rounded-xl shadow-[0_4px_20px_rgba(30,64,175,0.04)] border border-slate-100">
+<div class="flex justify-between items-start mb-4">
+<div class="p-3 bg-slate-100 rounded-lg text-secondary">
+<span class="material-symbols-outlined" data-icon="edit_note">edit_note</span>
+</div>
+<span class="text-xs font-bold text-slate-500 bg-slate-50 px-2 py-1 rounded">Draft</span>
+</div>
+<p class="text-outline text-sm font-medium mb-1 uppercase tracking-wider">Berita Draft</p>
+<h2 class="text-3xl font-bold text-on-surface">12</h2>
+</div>
+<!-- Galeri -->
+<div class="bg-white p-6 rounded-xl shadow-[0_4px_20px_rgba(30,64,175,0.04)] border border-slate-100">
+<div class="flex justify-between items-start mb-4">
+<div class="p-3 bg-blue-100 rounded-lg text-blue-700">
+<span class="material-symbols-outlined" data-icon="collections">collections</span>
+</div>
+<span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">Media</span>
+</div>
+<p class="text-outline text-sm font-medium mb-1 uppercase tracking-wider">Total Galeri</p>
+<h2 class="text-3xl font-bold text-on-surface">450</h2>
+</div>
+<!-- Pending -->
+<div class="bg-white p-6 rounded-xl shadow-[0_4px_20px_rgba(30,64,175,0.04)] border border-slate-100">
+<div class="flex justify-between items-start mb-4">
+<div class="p-3 bg-tertiary-fixed rounded-lg text-tertiary">
+<span class="material-symbols-outlined" data-icon="pending">pending</span>
+</div>
+<span class="text-xs font-bold text-orange-600 bg-orange-50 px-2 py-1 rounded">Butuh Review</span>
+</div>
+<p class="text-outline text-sm font-medium mb-1 uppercase tracking-wider">Pending Approval</p>
+<h2 class="text-3xl font-bold text-on-surface">5</h2>
+</div>
+</div>
+<!-- Middle Section: Activity & Actions -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter mb-stack-lg">
+<!-- 2. Aktivitas Terbaru (Left/Center) -->
+<div class="lg:col-span-2 bg-white rounded-xl shadow-[0_4px_20px_rgba(30,64,175,0.04)] border border-slate-100 flex flex-col">
+<div class="p-6 border-b border-slate-100 flex justify-between items-center">
+<h3 class="font-h3 text-h3 text-on-surface">Aktivitas Terbaru</h3>
+<button class="text-primary text-sm font-semibold hover:underline">Lihat Semua</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant text-xs uppercase tracking-wider">
+<th class="px-6 py-3 font-semibold">User</th>
+<th class="px-6 py-3 font-semibold">Aksi</th>
+<th class="px-6 py-3 font-semibold">Waktu</th>
+<th class="px-6 py-3 font-semibold text-right">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100">
+<tr class="hover:bg-slate-50 transition-colors">
+<td class="px-6 py-4 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-slate-200 flex-shrink-0"></div>
+<span class="text-sm font-medium">Admin A</span>
+</td>
+<td class="px-6 py-4 text-sm text-secondary">Edit berita "Penerimaan Siswa Baru 2024"</td>
+<td class="px-6 py-4 text-sm text-outline">2 menit yang lalu</td>
+<td class="px-6 py-4 text-right">
+<span class="bg-green-100 text-green-700 text-[10px] px-2 py-1 rounded-full font-bold uppercase">Berhasil</span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50 transition-colors">
+<td class="px-6 py-4 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-slate-200 flex-shrink-0"></div>
+<span class="text-sm font-medium">Admin B</span>
+</td>
+<td class="px-6 py-4 text-sm text-secondary">Upload 15 foto galeri "Lomba 17-an"</td>
+<td class="px-6 py-4 text-sm text-outline">15 menit yang lalu</td>
+<td class="px-6 py-4 text-right">
+<span class="bg-blue-100 text-blue-700 text-[10px] px-2 py-1 rounded-full font-bold uppercase">Diproses</span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50 transition-colors">
+<td class="px-6 py-4 flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-slate-200 flex-shrink-0"></div>
+<span class="text-sm font-medium">Sistem</span>
+</td>
+<td class="px-6 py-4 text-sm text-secondary">Backup otomatis berhasil dilakukan</td>
+<td class="px-6 py-4 text-sm text-outline">1 jam yang lalu</td>
+<td class="px-6 py-4 text-right">
+<span class="bg-green-100 text-green-700 text-[10px] px-2 py-1 rounded-full font-bold uppercase">Berhasil</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- 3. Quick Action (Right) -->
+<div class="bg-white rounded-xl shadow-[0_4px_20px_rgba(30,64,175,0.04)] border border-slate-100 p-6">
+<h3 class="font-h3 text-h3 text-on-surface mb-6">Quick Action</h3>
+<div class="space-y-4">
+<button class="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-50 bg-slate-50 hover:bg-white hover:border-primary transition-all group">
+<div class="w-12 h-12 rounded-lg bg-white shadow-sm flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+</div>
+<div class="text-left">
+<p class="font-button text-button text-on-surface">Tambah Berita</p>
+<p class="text-xs text-outline">Buat konten artikel terbaru</p>
+</div>
+</button>
+<button class="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-50 bg-slate-50 hover:bg-white hover:border-primary transition-all group">
+<div class="w-12 h-12 rounded-lg bg-white shadow-sm flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined" data-icon="upload_file">upload_file</span>
+</div>
+<div class="text-left">
+<p class="font-button text-button text-on-surface">Upload Banner</p>
+<p class="text-xs text-outline">Update slider halaman depan</p>
+</div>
+</button>
+<button class="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-slate-50 bg-slate-50 hover:bg-white hover:border-primary transition-all group">
+<div class="w-12 h-12 rounded-lg bg-white shadow-sm flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined" data-icon="campaign">campaign</span>
+</div>
+<div class="text-left">
+<p class="font-button text-button text-on-surface">Buat Pengumuman</p>
+<p class="text-xs text-outline">Sampaikan info ke siswa &amp; staff</p>
+</div>
+</button>
+</div>
+</div>
+</div>
+<!-- 4. Berita Populer (Bottom) -->
+<section class="bg-white rounded-xl shadow-[0_4px_20px_rgba(30,64,175,0.04)] border border-slate-100 overflow-hidden">
+<div class="p-6 border-b border-slate-100">
+<h3 class="font-h3 text-h3 text-on-surface">Berita Populer</h3>
+</div>
+<div class="divide-y divide-slate-100">
+<!-- List Item 1 -->
+<div class="p-6 flex flex-col md:flex-row items-center gap-6 hover:bg-slate-50 transition-colors">
+<div class="w-24 h-24 rounded-lg bg-slate-200 overflow-hidden flex-shrink-0">
+<img alt="Education News" class="w-full h-full object-cover" data-alt="A cinematic, low-angle shot of a group of diverse students walking into a modern school building during sunrise, warm golden light reflecting off the glass facades, symbolizing hope and educational progress." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCku8BmATywfY1CZ85532G3zRq4aVloiHh1O2KHeOYqyMb1lW3VaBtFghnRdpO2oUbDrtwUgKhaCbY9ydOT6C1l3pg5xBXKRt5fKeTTK0ZxRIMh56o8L9Re6DTNyOkD_oCGgjF82TU5zBpWgR_jqMSNau-TK_g8fnOjOajV0G9d3mr-EEp1X2RgLLFHCiJbtt_2Br39Id9o-nmAIeH2T7ilDAxmwZDWxcvbd2uWBJ_vzi_Y4jlkXInyaCC0heNhGTf12GvIrV8JZBzX"/>
+</div>
+<div class="flex-1">
+<div class="flex items-center gap-2 mb-2">
+<span class="bg-blue-100 text-blue-700 text-[10px] px-2 py-0.5 rounded font-bold uppercase">Akademik</span>
+<span class="text-xs text-outline">Dipublikasikan 2 hari yang lalu</span>
+</div>
+<h4 class="font-h3 text-lg font-bold text-on-surface mb-2">Penerimaan Peserta Didik Baru (PPDB) 2024/2025 Resmi Dibuka</h4>
+<p class="text-sm text-secondary line-clamp-1">Informasi lengkap tata cara pendaftaran, syarat, dan jadwal seleksi masuk sekolah untuk tahun ajaran baru.</p>
+</div>
+<div class="flex flex-col items-end gap-1">
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-lg" data-icon="visibility">visibility</span>
+<span class="font-bold">2,450</span>
+</div>
+<p class="text-xs text-outline">Views</p>
+</div>
+</div>
+<!-- List Item 2 -->
+<div class="p-6 flex flex-col md:flex-row items-center gap-6 hover:bg-slate-50 transition-colors">
+<div class="w-24 h-24 rounded-lg bg-slate-200 overflow-hidden flex-shrink-0">
+<img alt="School Awards" class="w-full h-full object-cover" data-alt="A close-up shot of a polished gold school trophy placed on a dark wooden podium, illuminated by a single soft spotlight in a dark room, creating an atmosphere of prestigious achievement and excellence." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZnpSktPqKv0UIe0jGDL_AcQtcNT8VuyNSLUZpfnAos27YWt_0uCbehAcy8bnSFlgf2yiVDFFR1ibOgzlcQsuvFpgiQUKF-6aYjY9raf0FlQzePP4WmF3gRzrVYrN9Ito_vcpBqhnkdInAnf6TNI450jDhbn0GQT5upW84d8h8OH-h_bzxkcIhj1cR3rEv3z7LaGOeLNuAfl4ijPwF1rS6rQyDPm7J_SgrWiLAd26Y-aF2QP7TBF5w68Igx__gvkp5RIPm4pnpN4sM"/>
+</div>
+<div class="flex-1">
+<div class="flex items-center gap-2 mb-2">
+<span class="bg-blue-100 text-blue-700 text-[10px] px-2 py-0.5 rounded font-bold uppercase">Prestasi</span>
+<span class="text-xs text-outline">Dipublikasikan 5 hari yang lalu</span>
+</div>
+<h4 class="font-h3 text-lg font-bold text-on-surface mb-2">Tim Robotik Sekolah Meraih Juara 1 Tingkat Nasional</h4>
+<p class="text-sm text-secondary line-clamp-1">Prestasi membanggakan kembali diraih oleh siswa kami dalam kompetisi teknologi robotika nasional yang diadakan di Jakarta.</p>
+</div>
+<div class="flex flex-col items-end gap-1">
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-lg" data-icon="visibility">visibility</span>
+<span class="font-bold">1,820</span>
+</div>
+<p class="text-xs text-outline">Views</p>
+</div>
+</div>
+<!-- List Item 3 -->
+<div class="p-6 flex flex-col md:flex-row items-center gap-6 hover:bg-slate-50 transition-colors">
+<div class="w-24 h-24 rounded-lg bg-slate-200 overflow-hidden flex-shrink-0">
+<img alt="Classroom Setting" class="w-full h-full object-cover" data-alt="A wide-angle, bright interior of a modern school library with white bookshelves and colorful seating, bathed in soft diffused daylight from large windows, depicting a calm and organized environment for learning." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGYbxZkDnxfRHUtYLRXqRViph8KaIzrurDYYRRIRln_ppYuiqsmrbMLe0VEhygEMDQvSrz3MA8kKJZXreyY46q2ybKUvztdaHA4E3OwoyAx5VKEjUWkHCdOcFdMNgjVCa1_bEj0qIaKFTyqydGJRuUcHfs8jY1cytrGjpAcsxWKSG3WfuoUcletkSJPR-1L87IZvbfgywP07n9l2lG5v4jX715gLZteSa3W6Qev9HLnBcEu3QPBjreymrU2NnL3xxAuxNWw2lA1X4V"/>
+</div>
+<div class="flex-1">
+<div class="flex items-center gap-2 mb-2">
+<span class="bg-blue-100 text-blue-700 text-[10px] px-2 py-0.5 rounded font-bold uppercase">Fasilitas</span>
+<span class="text-xs text-outline">Dipublikasikan 1 minggu yang lalu</span>
+</div>
+<h4 class="font-h3 text-lg font-bold text-on-surface mb-2">Peresmian Perpustakaan Digital "Literasi Cerdas"</h4>
+<p class="text-sm text-secondary line-clamp-1">Kini perpustakaan sekolah hadir dengan koleksi ribuan ebook yang dapat diakses oleh siswa dari mana saja.</p>
+</div>
+<div class="flex flex-col items-end gap-1">
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-lg" data-icon="visibility">visibility</span>
+<span class="font-bold">940</span>
+</div>
+<p class="text-xs text-outline">Views</p>
+</div>
+</div>
+</div>
+<div class="p-4 bg-surface-container-low text-center">
+<button class="text-sm font-semibold text-primary flex items-center justify-center gap-2 w-full">
+<span>Muat Lebih Banyak Berita</span>
+<span class="material-symbols-outlined text-sm" data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+</button>
+</div>
+</section>
+</main>
+</body></html>

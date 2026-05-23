@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "background": "#fbf8ff",
+                        "surface-container-highest": "#e3e1eb",
+                        "tertiary": "#611e00",
+                        "on-primary-fixed-variant": "#173bab",
+                        "on-primary-container": "#a8b8ff",
+                        "tertiary-fixed": "#ffdbce",
+                        "on-secondary-container": "#626567",
+                        "on-primary": "#ffffff",
+                        "outline-variant": "#c4c5d5",
+                        "on-error": "#ffffff",
+                        "surface-container-high": "#e8e7f1",
+                        "on-surface-variant": "#444653",
+                        "on-surface": "#1a1b22",
+                        "surface-variant": "#e3e1eb",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "inverse-surface": "#2f3037",
+                        "surface-container": "#eeedf7",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed": "#380d00",
+                        "on-tertiary-fixed-variant": "#802a00",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-container": "#ffa583",
+                        "primary-container": "#1e40af",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed": "#001453",
+                        "on-secondary-fixed-variant": "#444749",
+                        "surface-container-low": "#f4f2fc",
+                        "secondary": "#5c5f61",
+                        "outline": "#757684",
+                        "primary": "#00288e",
+                        "on-secondary-fixed": "#191c1e",
+                        "surface-dim": "#dad9e3",
+                        "secondary-container": "#e0e3e5",
+                        "surface-tint": "#3755c3",
+                        "surface-container-lowest": "#ffffff",
+                        "on-background": "#1a1b22",
+                        "tertiary-container": "#872d00",
+                        "surface-bright": "#fbf8ff",
+                        "on-error-container": "#93000a",
+                        "on-secondary": "#ffffff",
+                        "surface": "#fbf8ff",
+                        "primary-fixed": "#dde1ff",
+                        "tertiary-fixed-dim": "#ffb59a",
+                        "inverse-primary": "#b8c4ff",
+                        "secondary-fixed": "#e0e3e5",
+                        "inverse-on-surface": "#f1f0fa",
+                        "secondary-fixed-dim": "#c4c7c9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "8px",
+                        "stack-lg": "48px",
+                        "stack-sm": "12px",
+                        "stack-md": "24px",
+                        "gutter": "24px",
+                        "container-padding": "32px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Inter"],
+                        "button": ["Inter"],
+                        "body-md": ["Inter"],
+                        "h3": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "h2": ["Inter"],
+                        "h1": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "button": ["16px", {"lineHeight": "1.0", "letterSpacing": "0", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "h3": ["24px", {"lineHeight": "1.4", "letterSpacing": "0", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "h2": ["30px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "h1": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .builder-canvas {
+            background-image: radial-gradient(#e3e1eb 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-background font-body-md text-on-surface">
+<!-- SideNavBar Shell -->
+<aside class="h-screen w-64 border-r fixed left-0 top-0 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 z-50 flex flex-col py-6 px-4">
+<div class="mb-10 px-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full border-2 border-primary-container bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-container">school</span>
+</div>
+<div>
+<h2 class="text-lg font-black tracking-tighter text-blue-800 dark:text-blue-400">Central High</h2>
+<p class="text-xs font-semibold text-slate-500 uppercase tracking-widest">CMS Portal</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-sans text-sm font-semibold">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="view_carousel">view_carousel</span>
+<span class="font-sans text-sm font-semibold">Banner Manager</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-400 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span>
+<span class="font-sans text-sm font-semibold">Website Builder</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="folder_shared">folder_shared</span>
+<span class="font-sans text-sm font-semibold">Content Library</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-sans text-sm font-semibold">School Settings</span>
+</a>
+</nav>
+<div class="mt-auto border-t border-slate-200 dark:border-slate-800 pt-4">
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="contact_support">contact_support</span>
+<span class="font-sans text-sm font-semibold">Support</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="font-sans text-sm font-semibold">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-64 flex flex-col min-h-screen">
+<!-- TopAppBar Shell -->
+<header class="flex justify-between items-center h-16 px-6 w-full sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold text-blue-800 dark:text-blue-400">EduCMS Admin</span>
+<div class="hidden md:flex items-center gap-6">
+<a class="text-blue-800 dark:text-blue-400 font-semibold border-b-2 border-blue-800 dark:border-blue-400 pb-1 font-sans text-sm tracking-tight" href="#">Website Builder</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-700 transition-colors font-sans text-sm font-medium tracking-tight" href="#">Quick Links</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-700 transition-colors font-sans text-sm font-medium tracking-tight" href="#">Analytics</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative group">
+<span class="material-symbols-outlined text-slate-500 cursor-pointer hover:text-primary transition-colors" data-icon="notifications">notifications</span>
+<span class="absolute -top-1 -right-1 bg-error w-2 h-2 rounded-full"></span>
+</div>
+<span class="material-symbols-outlined text-slate-500 cursor-pointer hover:text-primary transition-colors" data-icon="help">help</span>
+<div class="h-8 w-8 rounded-full overflow-hidden border border-slate-200">
+<img alt="Administrator Profile" class="w-full h-full object-cover" data-alt="A clean, professional headshot of a school administrator in a bright office setting. The lighting is soft and natural, emphasizing a trustworthy and approachable personality. The background features blurred academic awards and books, aligning with the educational CMS brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPoS1qPeUFgqNHQvy_kJP_qFRbAXuA8UzszfUKh9FZL-AzBG0055AigL08enO0lzphfF6moIQ6Wf_HtQOvtrmCyC-4uvlCR9b8Aw0GwiGUvyDj5g6vprVk3xIH8NR5rppgiU0rk4eRr1d8Qc1hRuE9k9Vgd0JztfKg5ChbejnFg3fFxYWS4TctlB0m1Qt7r7Kp8EFeqzwjpPh3rgJE5-VMobELl8atgfHc1uCDN0HtqyYNr8Um2Rt7WF942fFRigUMogJ6p9Gpupyy"/>
+</div>
+</div>
+</header>
+<!-- Builder Header Section -->
+<section class="bg-surface-container-low px-8 py-8">
+<div class="max-w-[1440px] mx-auto flex justify-between items-end">
+<div>
+<h1 class="font-h1 text-h1 text-on-surface mb-2">Builder Menu Website</h1>
+<p class="text-on-surface-variant font-body-md">Struktur navigasi utama untuk situs web Central High</p>
+</div>
+<button class="flex items-center gap-2 bg-primary-container text-on-primary px-6 py-3 rounded-lg shadow-md hover:opacity-90 transition-all font-button">
+<span class="material-symbols-outlined" data-icon="save">save</span>
+                    Simpan Perubahan
+                </button>
+</div>
+</section>
+<!-- Builder Canvas Section -->
+<section class="flex-1 px-8 py-10 builder-canvas">
+<div class="max-w-[1000px] mx-auto">
+<div class="space-y-4">
+<!-- Top-level Item: Beranda -->
+<div class="bg-white rounded-xl shadow-sm border border-outline-variant p-4 flex items-center gap-4 group hover:border-primary-container transition-colors">
+<span class="material-symbols-outlined text-outline cursor-grab" data-icon="drag_indicator">drag_indicator</span>
+<div class="flex-1 flex items-center justify-between">
+<div>
+<p class="font-h3 text-base text-on-surface">Beranda</p>
+<p class="text-sm text-outline">/home</p>
+</div>
+<div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 hover:bg-surface-container rounded-lg text-primary" title="Tambah Sub-menu">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+</button>
+<button class="p-2 hover:bg-surface-container rounded-lg text-secondary" title="Edit">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 hover:bg-error-container rounded-lg text-error" title="Hapus">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Top-level Item: Profil Sekolah (with Sub-menus) -->
+<div class="space-y-3">
+<div class="bg-white rounded-xl shadow-sm border border-outline-variant p-4 flex items-center gap-4 group hover:border-primary-container transition-colors border-l-4 border-l-primary-container">
+<span class="material-symbols-outlined text-outline cursor-grab" data-icon="drag_indicator">drag_indicator</span>
+<div class="flex-1 flex items-center justify-between">
+<div>
+<p class="font-h3 text-base text-on-surface">Profil Sekolah</p>
+<p class="text-sm text-outline">/profil</p>
+</div>
+<div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 hover:bg-surface-container rounded-lg text-primary">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+</button>
+<button class="p-2 hover:bg-surface-container rounded-lg text-secondary">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 hover:bg-error-container rounded-lg text-error">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Sub-menu Container -->
+<div class="pl-12 space-y-3 relative before:absolute before:left-6 before:top-0 before:bottom-8 before:w-px before:bg-outline-variant">
+<!-- Sub: Sejarah -->
+<div class="bg-white rounded-xl shadow-sm border border-outline-variant p-3 flex items-center gap-4 group hover:border-primary-container transition-colors relative before:absolute before:right-full before:top-1/2 before:w-6 before:h-px before:bg-outline-variant">
+<span class="material-symbols-outlined text-outline text-sm cursor-grab" data-icon="drag_indicator">drag_indicator</span>
+<div class="flex-1 flex items-center justify-between">
+<div>
+<p class="font-semibold text-sm text-on-surface">Sejarah</p>
+<p class="text-xs text-outline">/profil/sejarah</p>
+</div>
+<div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1.5 hover:bg-surface-container rounded text-secondary">
+<span class="material-symbols-outlined text-xl" data-icon="edit">edit</span>
+</button>
+<button class="p-1.5 hover:bg-error-container rounded text-error">
+<span class="material-symbols-outlined text-xl" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Sub: Visi & Misi -->
+<div class="bg-white rounded-xl shadow-sm border border-outline-variant p-3 flex items-center gap-4 group hover:border-primary-container transition-colors relative before:absolute before:right-full before:top-1/2 before:w-6 before:h-px before:bg-outline-variant">
+<span class="material-symbols-outlined text-outline text-sm cursor-grab" data-icon="drag_indicator">drag_indicator</span>
+<div class="flex-1 flex items-center justify-between">
+<div>
+<p class="font-semibold text-sm text-on-surface">Visi &amp; Misi</p>
+<p class="text-xs text-outline">/profil/visi-misi</p>
+</div>
+<div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1.5 hover:bg-surface-container rounded text-secondary">
+<span class="material-symbols-outlined text-xl" data-icon="edit">edit</span>
+</button>
+<button class="p-1.5 hover:bg-error-container rounded text-error">
+<span class="material-symbols-outlined text-xl" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Sub: Fasilitas -->
+<div class="bg-white rounded-xl shadow-sm border border-outline-variant p-3 flex items-center gap-4 group hover:border-primary-container transition-colors relative before:absolute before:right-full before:top-1/2 before:w-6 before:h-px before:bg-outline-variant">
+<span class="material-symbols-outlined text-outline text-sm cursor-grab" data-icon="drag_indicator">drag_indicator</span>
+<div class="flex-1 flex items-center justify-between">
+<div>
+<p class="font-semibold text-sm text-on-surface">Fasilitas</p>
+<p class="text-xs text-outline">/profil/fasilitas</p>
+</div>
+<div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1.5 hover:bg-surface-container rounded text-secondary">
+<span class="material-symbols-outlined text-xl" data-icon="edit">edit</span>
+</button>
+<button class="p-1.5 hover:bg-error-container rounded text-error">
+<span class="material-symbols-outlined text-xl" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+<button class="flex items-center gap-2 px-4 py-2 border-2 border-dashed border-outline-variant rounded-lg text-outline hover:text-primary hover:border-primary transition-all text-sm font-medium">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                                Tambah Sub-menu Profil
+                            </button>
+</div>
+</div>
+<!-- Top-level Item: Berita -->
+<div class="bg-white rounded-xl shadow-sm border border-outline-variant p-4 flex items-center gap-4 group hover:border-primary-container transition-colors">
+<span class="material-symbols-outlined text-outline cursor-grab" data-icon="drag_indicator">drag_indicator</span>
+<div class="flex-1 flex items-center justify-between">
+<div>
+<p class="font-h3 text-base text-on-surface">Berita</p>
+<p class="text-sm text-outline">/berita</p>
+</div>
+<div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 hover:bg-surface-container rounded-lg text-primary">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+</button>
+<button class="p-2 hover:bg-surface-container rounded-lg text-secondary">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 hover:bg-error-container rounded-lg text-error">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Top-level Item: Galeri -->
+<div class="bg-white rounded-xl shadow-sm border border-outline-variant p-4 flex items-center gap-4 group hover:border-primary-container transition-colors">
+<span class="material-symbols-outlined text-outline cursor-grab" data-icon="drag_indicator">drag_indicator</span>
+<div class="flex-1 flex items-center justify-between">
+<div>
+<p class="font-h3 text-base text-on-surface">Galeri</p>
+<p class="text-sm text-outline">/galeri</p>
+</div>
+<div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 hover:bg-surface-container rounded-lg text-primary">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+</button>
+<button class="p-2 hover:bg-surface-container rounded-lg text-secondary">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 hover:bg-error-container rounded-lg text-error">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Top-level Item: Kontak -->
+<div class="bg-white rounded-xl shadow-sm border border-outline-variant p-4 flex items-center gap-4 group hover:border-primary-container transition-colors">
+<span class="material-symbols-outlined text-outline cursor-grab" data-icon="drag_indicator">drag_indicator</span>
+<div class="flex-1 flex items-center justify-between">
+<div>
+<p class="font-h3 text-base text-on-surface">Kontak</p>
+<p class="text-sm text-outline">/kontak</p>
+</div>
+<div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 hover:bg-surface-container rounded-lg text-primary">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+</button>
+<button class="p-2 hover:bg-surface-container rounded-lg text-secondary">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 hover:bg-error-container rounded-lg text-error">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- New Top Level Action -->
+<button class="w-full flex items-center justify-center gap-3 p-6 border-2 border-dashed border-outline-variant rounded-xl text-outline hover:text-primary-container hover:border-primary-container hover:bg-blue-50/50 transition-all font-semibold">
+<span class="material-symbols-outlined" data-icon="add_box">add_box</span>
+                        Tambah Menu Utama Baru
+                    </button>
+</div>
+</div>
+</section>
+<!-- Preview Sidebar (Asymmetric Layout element) -->
+<aside class="fixed right-0 top-16 bottom-0 w-80 bg-white border-l border-slate-200 p-6 hidden xl:block shadow-[-4px_0_12px_rgba(0,0,0,0.02)]">
+<h3 class="font-h3 text-lg mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="visibility">visibility</span>
+                Live Preview
+            </h3>
+<div class="bg-slate-50 rounded-lg p-4 border border-slate-200 h-[calc(100%-60px)] overflow-y-auto">
+<div class="bg-white p-3 rounded shadow-sm mb-4 border border-blue-100">
+<div class="h-2 w-1/3 bg-slate-200 rounded mb-4"></div>
+<div class="flex gap-4">
+<div class="h-1.5 w-10 bg-blue-600 rounded"></div>
+<div class="h-1.5 w-10 bg-slate-300 rounded"></div>
+<div class="h-1.5 w-10 bg-slate-300 rounded"></div>
+<div class="h-1.5 w-10 bg-slate-300 rounded"></div>
+</div>
+</div>
+<div class="space-y-4">
+<div class="h-32 bg-slate-200 rounded-lg overflow-hidden relative">
+<img class="w-full h-full object-cover opacity-60" data-alt="A cinematic, high-quality photograph of a modern school facade during golden hour. The warm sunlight hits the architectural clean lines of the building, creating long shadows and a calm, academic atmosphere. The overall mood is dependable and elite, with a soft blur on the landscaping to keep focus on the structure. This image represents the 'Beranda' or home page aesthetic of an educational institution's website." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCoPR8OxuUju0TIpfRAuRfInCADQTITrTYlTB1gN-tcViUYBoxoI_72L_wD5F5vxjmJFr-j-fmhBqxnXSSnd5E2Y7JFEjbcFc6HwaIjl5T00n8R1mCWiAl3yobqDVorDguINt071oysidggSFDfSYMAP3iv6ZACKE1R7SPIT_Nec6GaOehcY9sD_y4_8JxzVFMzIl4RF0t8IaXLJW0n29a9NJSEeiFg_jOq0UB9v_DDdanyZyg7ITd2lpRboVp0RK7NKIEwz4E5g1sk"/>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="text-xs font-bold text-slate-800 uppercase bg-white/80 px-2 py-1 rounded">Hero Section</span>
+</div>
+</div>
+<div class="space-y-2">
+<div class="h-3 w-full bg-slate-200 rounded"></div>
+<div class="h-3 w-5/6 bg-slate-200 rounded"></div>
+<div class="h-3 w-4/6 bg-slate-200 rounded"></div>
+</div>
+</div>
+<div class="mt-8">
+<p class="text-xs font-bold text-slate-400 mb-2 uppercase">Mobile View</p>
+<div class="w-24 h-48 border-4 border-slate-800 rounded-xl mx-auto bg-white flex flex-col items-center pt-2">
+<div class="w-1 h-1 bg-slate-800 rounded-full mb-2"></div>
+<div class="w-4/5 h-1 bg-slate-100 rounded mb-1"></div>
+<div class="w-4/5 h-1 bg-slate-100 rounded mb-1"></div>
+<div class="w-4/5 h-1 bg-slate-100 rounded mb-1"></div>
+<div class="mt-4 flex flex-col items-center gap-2">
+<div class="h-3 w-12 bg-blue-100 rounded"></div>
+<div class="h-3 w-12 bg-slate-100 rounded"></div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</main>
+</body></html>

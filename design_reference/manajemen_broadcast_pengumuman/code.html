@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-container": "#626567",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "outline-variant": "#c4c5d5",
+                        "surface-tint": "#3755c3",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-container": "#1e40af",
+                        "on-tertiary-fixed": "#380d00",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-high": "#e8e7f1",
+                        "secondary-fixed-dim": "#c4c7c9",
+                        "surface-container-low": "#f4f2fc",
+                        "on-surface-variant": "#444653",
+                        "inverse-on-surface": "#f1f0fa",
+                        "on-primary-container": "#a8b8ff",
+                        "primary-fixed": "#dde1ff",
+                        "surface-dim": "#dad9e3",
+                        "on-secondary-fixed-variant": "#444749",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed": "#ffdbce",
+                        "inverse-primary": "#b8c4ff",
+                        "surface": "#fbf8ff",
+                        "secondary-fixed": "#e0e3e5",
+                        "tertiary-container": "#872d00",
+                        "on-secondary": "#ffffff",
+                        "outline": "#757684",
+                        "on-tertiary-fixed-variant": "#802a00",
+                        "on-primary-fixed": "#001453",
+                        "secondary": "#5c5f61",
+                        "surface-bright": "#fbf8ff",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed": "#191c1e",
+                        "on-background": "#1a1b22",
+                        "tertiary": "#611e00",
+                        "on-surface": "#1a1b22",
+                        "on-primary": "#ffffff",
+                        "surface-variant": "#e3e1eb",
+                        "surface-container-highest": "#e3e1eb",
+                        "inverse-surface": "#2f3037",
+                        "tertiary-fixed-dim": "#ffb59a",
+                        "on-tertiary-container": "#ffa583",
+                        "secondary-container": "#e0e3e5",
+                        "surface-container": "#eeedf7",
+                        "on-primary-fixed-variant": "#173bab",
+                        "on-error": "#ffffff",
+                        "background": "#fbf8ff",
+                        "primary": "#00288e",
+                        "error": "#ba1a1a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-md": "24px",
+                        "stack-lg": "48px",
+                        "gutter": "24px",
+                        "container-padding": "32px",
+                        "unit": "8px",
+                        "stack-sm": "12px"
+                    },
+                    "fontFamily": {
+                        "h3": ["Inter"],
+                        "body-md": ["Inter"],
+                        "button": ["Inter"],
+                        "h2": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "h1": ["Inter"]
+                    },
+                    "fontSize": {
+                        "h3": ["24px", {"lineHeight": "1.4", "letterSpacing": "0", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "button": ["16px", {"lineHeight": "1.0", "letterSpacing": "0", "fontWeight": "600"}],
+                        "h2": ["30px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "h1": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface">
+<!-- SideNavBar Shell -->
+<aside class="h-screen w-64 border-r fixed left-0 top-0 bg-slate-50 flex flex-col py-6 px-4 border-slate-200 z-50">
+<div class="mb-8 px-2 flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-white">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+</div>
+<div>
+<h1 class="text-lg font-black tracking-tight text-blue-900">Oakwood Academy</h1>
+<p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Admin Portal</p>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50/50 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-medium text-sm">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50/50 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-medium text-sm">Students</span>
+</a>
+<!-- Active State: Broadcast -->
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-50 text-blue-700 border-r-4 border-blue-700 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="campaign">campaign</span>
+<span class="font-medium text-sm">Broadcast</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50/50 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+<span class="font-medium text-sm">Classes</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50/50 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="fact_check">fact_check</span>
+<span class="font-medium text-sm">Attendance</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50/50 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="assessment">assessment</span>
+<span class="font-medium text-sm">Reports</span>
+</a>
+</nav>
+<div class="mt-auto pt-6 border-t border-slate-200">
+<button class="w-full mb-4 bg-primary text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-sm hover:bg-blue-800 transition-colors">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                New Announcement
+            </button>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="font-medium text-sm">Log Out</span>
+</a>
+</div>
+</aside>
+<main class="ml-64 min-h-screen">
+<!-- TopAppBar Shell -->
+<header class="sticky top-0 z-40 bg-white border-b border-slate-200 px-6 py-3 flex justify-between items-center shadow-sm">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+<input class="w-full bg-slate-50 border-none rounded-lg pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-primary/20" placeholder="Cari data pengumuman..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<button class="p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors relative">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+</button>
+<button class="p-2 text-slate-500 hover:bg-slate-100 rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
+</button>
+<button class="flex items-center gap-2 px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+<span class="material-symbols-outlined text-xl" data-icon="settings">settings</span>
+<span class="text-sm font-medium">Settings</span>
+</button>
+</div>
+<div class="h-8 w-[1px] bg-slate-200"></div>
+<div class="flex items-center gap-3">
+<img alt="Administrator profile" class="w-9 h-9 rounded-full border-2 border-primary-container object-cover" data-alt="A professional headshot of a middle-aged female school administrator with a warm, confident expression. She is wearing a dark blue blazer and glasses, set against a clean, softly blurred modern office interior with bright daylight streaming through large windows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCb2l_zxVI9qt_rfgL7YY1XIf4va0KHPsl7aXuBUmHvvILIgiMuWpEHFB_-tMMkIDLzR5cqGA70kPFOjdQvPs67aCfgEqQTMu1mGePWWPv6km0YzI0pFI7J2Cpmm79UxVLeD2mnAtyc53Jg3f4jIhOXQIn8Vf9puMZFDYuFqKngKBJRzvihTVO-b6I8lyGVNxRGI1ZNYITmBemKFoXOFe6liuk8ANofAVcRj-LfwJoAY0AZxK4JFXJlZWl7sfxIv3PlPPrHoDmnUdbv"/>
+<div class="text-right">
+<p class="text-sm font-bold text-slate-900 leading-none">Sarah Jenkins</p>
+<p class="text-[11px] text-slate-500 font-medium">Head of Admin</p>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<div class="p-stack-lg max-w-[1440px] mx-auto">
+<!-- Page Header -->
+<div class="flex justify-between items-end mb-stack-lg">
+<div class="space-y-2">
+<h2 class="font-h2 text-h2 text-slate-900">Manajemen Broadcast &amp; Pengumuman</h2>
+<p class="font-body-md text-body-md text-slate-500 max-w-2xl">Kelola seluruh komunikasi sekolah kepada guru, orang tua, dan siswa dalam satu platform terpusat yang aman dan efisien.</p>
+</div>
+<button class="flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-xl font-button text-button shadow-lg shadow-primary/20 hover:scale-[1.02] transition-all">
+<span class="material-symbols-outlined" data-icon="campaign">campaign</span>
+                    + Buat Broadcast Baru
+                </button>
+</div>
+<!-- Stats Overview (Asymmetric Layout / Bento Cards) -->
+<div class="grid grid-cols-12 gap-gutter mb-stack-lg">
+<div class="col-span-12 md:col-span-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-700">
+<span class="material-symbols-outlined" data-icon="send">send</span>
+</div>
+<div>
+<p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Total Terkirim</p>
+<h4 class="text-2xl font-black text-slate-900">1,284</h4>
+</div>
+</div>
+<div class="col-span-12 md:col-span-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-orange-50 flex items-center justify-center text-orange-600">
+<span class="material-symbols-outlined" data-icon="schedule">schedule</span>
+</div>
+<div>
+<p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Terjadwal</p>
+<h4 class="text-2xl font-black text-slate-900">12</h4>
+</div>
+</div>
+<div class="col-span-12 md:col-span-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+<span class="material-symbols-outlined" data-icon="edit_note">edit_note</span>
+</div>
+<div>
+<p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Draft</p>
+<h4 class="text-2xl font-black text-slate-900">08</h4>
+</div>
+</div>
+</div>
+<!-- Filter & Search Section -->
+<div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mb-gutter">
+<div class="flex flex-wrap items-center gap-4">
+<div class="flex-1 min-w-[300px]">
+<label class="block text-[10px] font-black text-slate-400 uppercase mb-1 ml-1 tracking-widest">Pencarian</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+<input class="w-full border-slate-200 rounded-lg pl-10 focus:ring-primary focus:border-primary text-sm py-2.5" placeholder="Ketik judul pengumuman di sini..." type="text"/>
+</div>
+</div>
+<div class="w-48">
+<label class="block text-[10px] font-black text-slate-400 uppercase mb-1 ml-1 tracking-widest">Status</label>
+<select class="w-full border-slate-200 rounded-lg focus:ring-primary focus:border-primary text-sm py-2.5">
+<option>Semua Status</option>
+<option>Dikirim</option>
+<option>Terjadwal</option>
+<option>Draft</option>
+</select>
+</div>
+<div class="w-48">
+<label class="block text-[10px] font-black text-slate-400 uppercase mb-1 ml-1 tracking-widest">Target</label>
+<select class="w-full border-slate-200 rounded-lg focus:ring-primary focus:border-primary text-sm py-2.5">
+<option>Semua Target</option>
+<option>Guru</option>
+<option>Wali Murid</option>
+<option>Siswa</option>
+</select>
+</div>
+<div class="pt-5">
+<button class="p-2.5 bg-slate-50 text-slate-600 rounded-lg border border-slate-200 hover:bg-slate-100 transition-colors">
+<span class="material-symbols-outlined" data-icon="filter_list">filter_list</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Table Section -->
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead class="bg-slate-50 border-b border-slate-200">
+<tr>
+<th class="px-6 py-4 font-label-caps text-label-caps text-slate-500 uppercase tracking-wider">Judul Broadcast</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-slate-500 uppercase tracking-wider">Target</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-slate-500 uppercase tracking-wider">Status</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-slate-500 uppercase tracking-wider">Tanggal Kirim</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-slate-500 uppercase tracking-wider text-right">Aksi</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100">
+<!-- Row 1: Sent -->
+<tr class="hover:bg-slate-50 transition-colors group">
+<td class="px-6 py-4">
+<p class="font-semibold text-slate-900">Pengumuman Libur Semester Ganjil 2024</p>
+<p class="text-xs text-slate-400 mt-0.5 italic">ID: BC-29384</p>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full">
+<span class="material-symbols-outlined text-sm" data-icon="group">group</span>
+                                    Semua
+                                </span>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-green-50 text-green-700 text-xs font-bold rounded-lg border border-green-100">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                    Dikirim
+                                </span>
+</td>
+<td class="px-6 py-4">
+<div class="text-sm">
+<p class="font-medium text-slate-900">12 Des 2023</p>
+<p class="text-xs text-slate-500">08:00 WIB</p>
+</div>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all" title="Lihat Detail">
+<span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-error hover:bg-error/5 rounded-lg transition-all" title="Hapus">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Scheduled -->
+<tr class="hover:bg-slate-50 transition-colors group">
+<td class="px-6 py-4">
+<p class="font-semibold text-slate-900">Jadwal Rapat Rutin Bulanan Dewan Guru</p>
+<p class="text-xs text-slate-400 mt-0.5 italic">ID: BC-29385</p>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-full">
+<span class="material-symbols-outlined text-sm" data-icon="person">person</span>
+                                    Guru
+                                </span>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-orange-50 text-orange-700 text-xs font-bold rounded-lg border border-orange-100">
+<span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                                    Terjadwal
+                                </span>
+</td>
+<td class="px-6 py-4">
+<div class="text-sm">
+<p class="font-medium text-slate-900">02 Jan 2024</p>
+<p class="text-xs text-slate-500">09:30 WIB</p>
+</div>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all" title="Edit">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-error hover:bg-error/5 rounded-lg transition-all" title="Hapus">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Draft -->
+<tr class="hover:bg-slate-50 transition-colors group">
+<td class="px-6 py-4">
+<p class="font-semibold text-slate-900">Undangan Workshop Digital Learning 2024</p>
+<p class="text-xs text-slate-400 mt-0.5 italic">ID: BC-29386</p>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-50 text-purple-700 text-xs font-bold rounded-full">
+<span class="material-symbols-outlined text-sm" data-icon="family_history">family_history</span>
+                                    Wali Murid
+                                </span>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-slate-600 text-xs font-bold rounded-lg border border-slate-200">
+<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                    Draft
+                                </span>
+</td>
+<td class="px-6 py-4">
+<div class="text-sm">
+<p class="font-medium text-slate-300">Belum diatur</p>
+</div>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all" title="Edit">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-error hover:bg-error/5 rounded-lg transition-all" title="Hapus">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Sent -->
+<tr class="hover:bg-slate-50 transition-colors group">
+<td class="px-6 py-4">
+<p class="font-semibold text-slate-900">Perubahan Jadwal Ujian Akhir Semester</p>
+<p class="text-xs text-slate-400 mt-0.5 italic">ID: BC-29387</p>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full">
+<span class="material-symbols-outlined text-sm" data-icon="group">group</span>
+                                    Semua
+                                </span>
+</td>
+<td class="px-6 py-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-green-50 text-green-700 text-xs font-bold rounded-lg border border-green-100">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                    Dikirim
+                                </span>
+</td>
+<td class="px-6 py-4">
+<div class="text-sm">
+<p class="font-medium text-slate-900">10 Des 2023</p>
+<p class="text-xs text-slate-500">14:20 WIB</p>
+</div>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-all" title="Lihat Detail">
+<span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-error hover:bg-error/5 rounded-lg transition-all" title="Hapus">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+<!-- Pagination -->
+<div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+<p class="text-xs font-medium text-slate-500">Menampilkan 1-4 dari 24 broadcast</p>
+<div class="flex items-center gap-2">
+<button class="w-8 h-8 flex items-center justify-center rounded bg-white border border-slate-200 text-slate-400 cursor-not-allowed">
+<span class="material-symbols-outlined text-sm">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded bg-primary text-white text-xs font-bold">1</button>
+<button class="w-8 h-8 flex items-center justify-center rounded bg-white border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50">2</button>
+<button class="w-8 h-8 flex items-center justify-center rounded bg-white border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50">3</button>
+<button class="w-8 h-8 flex items-center justify-center rounded bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Contextual Information Card -->
+<div class="mt-stack-lg grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<div class="p-6 bg-primary-container/10 rounded-2xl border border-primary-container/20 flex gap-5">
+<div class="w-12 h-12 bg-primary-container text-white rounded-xl flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined" data-icon="tips_and_updates">tips_and_updates</span>
+</div>
+<div>
+<h5 class="text-primary font-bold text-lg mb-1">Tips Efektivitas</h5>
+<p class="text-slate-600 text-sm leading-relaxed">Gunakan fitur <b>segmentasi target</b> untuk memastikan pengumuman hanya diterima oleh pihak yang berkepentingan, meningkatkan tingkat keterbacaan hingga 40%.</p>
+</div>
+</div>
+<div class="p-6 bg-tertiary-fixed/30 rounded-2xl border border-tertiary-fixed flex gap-5">
+<div class="w-12 h-12 bg-tertiary-container text-white rounded-xl flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined" data-icon="policy">policy</span>
+</div>
+<div>
+<h5 class="text-tertiary font-bold text-lg mb-1">Kebijakan Konten</h5>
+<p class="text-slate-600 text-sm leading-relaxed">Seluruh broadcast akan diaudit secara otomatis oleh sistem untuk memastikan konten sesuai dengan panduan etika komunikasi Oakwood Academy.</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

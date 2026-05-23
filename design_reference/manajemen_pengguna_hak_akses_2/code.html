@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface": "#fbf8ff",
+                        "secondary": "#5c5f61",
+                        "on-error-container": "#93000a",
+                        "primary-fixed": "#dde1ff",
+                        "on-primary-fixed-variant": "#173bab",
+                        "on-tertiary-container": "#ffa583",
+                        "on-surface-variant": "#444653",
+                        "surface-dim": "#dad9e3",
+                        "on-secondary-container": "#626567",
+                        "on-primary-fixed": "#001453",
+                        "inverse-on-surface": "#f1f0fa",
+                        "primary-container": "#1e40af",
+                        "on-tertiary-fixed": "#380d00",
+                        "on-tertiary": "#ffffff",
+                        "tertiary": "#611e00",
+                        "on-primary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed-dim": "#c4c7c9",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed": "#ffdbce",
+                        "outline": "#757684",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "surface-container-low": "#f4f2fc",
+                        "on-background": "#1a1b22",
+                        "tertiary-fixed-dim": "#ffb59a",
+                        "surface-variant": "#e3e1eb",
+                        "on-secondary": "#ffffff",
+                        "surface-container-high": "#e8e7f1",
+                        "inverse-primary": "#b8c4ff",
+                        "on-secondary-fixed": "#191c1e",
+                        "on-tertiary-fixed-variant": "#802a00",
+                        "secondary-container": "#e0e3e5",
+                        "on-primary-container": "#a8b8ff",
+                        "error": "#ba1a1a",
+                        "outline-variant": "#c4c5d5",
+                        "on-secondary-fixed-variant": "#444749",
+                        "surface-tint": "#3755c3",
+                        "surface-container-highest": "#e3e1eb",
+                        "tertiary-container": "#872d00",
+                        "surface-container": "#eeedf7",
+                        "primary": "#00288e",
+                        "on-surface": "#1a1b22",
+                        "secondary-fixed": "#e0e3e5",
+                        "inverse-surface": "#2f3037",
+                        "background": "#fbf8ff",
+                        "surface-bright": "#fbf8ff",
+                        "on-error": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-padding": "32px",
+                        "stack-sm": "12px",
+                        "stack-lg": "48px",
+                        "unit": "8px",
+                        "stack-md": "24px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "h2": ["Inter"],
+                        "h1": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "h3": ["Inter"],
+                        "button": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "h2": ["30px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "h1": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "h3": ["24px", {"lineHeight": "1.4", "letterSpacing": "0", "fontWeight": "600"}],
+                        "button": ["16px", {"lineHeight": "1.0", "letterSpacing": "0", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+<!-- SideNavBar (Shared Component) -->
+<aside class="fixed left-0 top-0 h-full z-40 h-screen w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm font-inter text-sm antialiased">
+<div class="p-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-white">
+<span class="material-symbols-outlined" data-icon="school" style="font-variation-settings: 'FILL' 1;">school</span>
+</div>
+<div>
+<h1 class="text-xl font-bold text-blue-800 dark:text-blue-400">EduAdmin</h1>
+<p class="text-[10px] text-secondary uppercase tracking-widest font-bold">School CMS</p>
+</div>
+</div>
+</div>
+<nav class="mt-4 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-blue-800 dark:text-blue-300 font-semibold bg-blue-50 dark:bg-blue-900/20 border-r-4 border-blue-800 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="group" style="font-variation-settings: 'FILL' 1;">group</span>
+                User Management
+            </a><a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="campaign">campaign</span>
+                Broadcast
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+                Curriculum
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_today">calendar_today</span>
+                Attendance
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+                Settings
+            </a>
+</nav>
+</aside>
+<!-- Main Content Area -->
+<div class="ml-64 min-h-screen">
+<!-- TopNavBar (Shared Component) -->
+<header class="flex justify-between items-center h-16 px-8 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+<div class="flex items-center gap-4">
+<h2 class="text-blue-800 dark:text-blue-400 font-medium font-inter text-base">User Management</h2>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4 text-slate-500">
+<span class="material-symbols-outlined cursor-pointer hover:text-blue-700 transition-opacity active:opacity-70" data-icon="notifications">notifications</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-blue-700 transition-opacity active:opacity-70" data-icon="help_outline">help_outline</span>
+</div>
+<div class="flex items-center gap-3 pl-6 border-l border-slate-200">
+<div class="text-right hidden sm:block">
+<p class="text-xs font-bold text-on-surface">Admin Utama</p>
+<p class="text-[10px] text-secondary">Administrator</p>
+</div>
+<img alt="Administrator Profile" class="w-10 h-10 rounded-full border-2 border-primary-container object-cover" data-alt="A professional headshot of a school administrator in a bright, modern office setting. The lighting is soft and high-key, reflecting a light-mode UI aesthetic. The person is smiling warmly, conveying dependability and approachability. The background is slightly blurred with soft blue and white tones to match the corporate school management system theme." src="https://lh3.googleusercontent.com/aida-public/AB6AXuByMGbHRzFU99YsqnZD5eBpDiSkTHRl__R7GMmMyMacDQow7A4knKeiGd0Q9IVq0jD-Fyf08k8NRJOuaK-ZH-7W45e5PRS89pAHCM_SjQEStcEy6pqwd2vG6tn_fFqtRFFD45ffQz5mud-feVQjlwDN2vf5MQH3XgtXbt7Psof-d9neAPmUP7Hd51bDymIC5QTClvf1fMW_nIi8u0d1r-p6xNbqu2Bk4XbQveeQLX4U6pKRHpliSVUG166CApIl9e2GifaYrCBxDfnD"/>
+</div>
+</div>
+</header>
+<main class="p-stack-lg max-w-[1440px] mx-auto">
+<!-- Content Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter mb-stack-lg">
+<div>
+<h1 class="font-h1 text-h1 text-primary mb-unit">Manajemen Pengguna</h1>
+<p class="font-body-md text-body-md text-secondary">Kelola hak akses dan profil staf pengajar serta administrator sekolah.</p>
+</div>
+<button class="bg-primary-container text-white px-6 py-3 rounded-lg font-button text-button shadow-sm hover:bg-primary transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                    + Tambah Pengguna
+                </button>
+</div>
+<!-- Dashboard Statistics (Asymmetric Layout) -->
+<div class="grid grid-cols-12 gap-gutter mb-stack-lg">
+<div class="col-span-12 lg:col-span-8 bg-white p-stack-md rounded-xl shadow-[0_20px_40px_-15px_rgba(30,64,175,0.04)] border border-slate-100">
+<div class="flex justify-between items-center mb-stack-md">
+<h3 class="font-h3 text-h3 text-on-surface">Filter &amp; Pencarian</h3>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-secondary cursor-pointer" data-icon="filter_list">filter_list</span>
+</div>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" data-icon="search">search</span>
+<input class="w-full pl-12 pr-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container outline-none transition-all font-body-md" placeholder="Cari nama, email, atau peran pengguna..." type="text"/>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-4 bg-primary-container text-white p-stack-md rounded-xl shadow-lg flex flex-col justify-between overflow-hidden relative">
+<div class="relative z-10">
+<p class="font-label-caps text-label-caps opacity-80 uppercase mb-2">Total Pengguna</p>
+<h2 class="text-4xl font-extrabold">124</h2>
+<p class="text-sm opacity-70 mt-4 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm" data-icon="trending_up">trending_up</span>
+                            12 pengguna baru bulan ini
+                        </p>
+</div>
+<div class="absolute -right-4 -bottom-4 opacity-10">
+<span class="material-symbols-outlined text-[120px]" data-icon="groups">groups</span>
+</div>
+</div>
+</div>
+<!-- Data Table Card -->
+<div class="bg-white rounded-xl shadow-[0_20px_40px_-15px_rgba(30,64,175,0.04)] border border-slate-100 overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-slate-50/50 border-b border-slate-100">
+<th class="px-6 py-4 font-label-caps text-label-caps text-secondary uppercase">Foto &amp; Nama</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-secondary uppercase">Email</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-secondary uppercase">Role</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-secondary uppercase">Status</th>
+<th class="px-6 py-4 font-label-caps text-label-caps text-secondary uppercase text-right">Aksi</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-50">
+<!-- User Row 1 -->
+<tr class="hover:bg-slate-50/30 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-4">
+<img class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm" data-alt="Close-up portrait of a male educator with a friendly smile, clean-shaven, wearing a light blue professional shirt. The lighting is soft and balanced, emphasizing clarity and trust. The background is a minimalist classroom setting with soft bokeh, maintaining a clean and professional academic look with cool blue and white tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkBLspyCoTCHUChH_bGitNBNVqjqQjpIVaeTBhkTutZiuc89UBU6qQHw3BPP-CNde0QDiKdN75xuCe8d0TE-P8FjQ3fvzGrmlcunoWJf5heWdiQ-rHGlMOwutzi7xQcKlJpiVRJJo8xh6gHFf3-VmR9sAZ79WXCjvA9D2APF4F11PfCSW02vmaW57pWWgFJlU6vJD9VBl20ujkFa7_NYazl9m8Myr1BSPrjsICBXrLmMPdA-cGtJlXx70ZRmhhdMDjIzh7OKghOaLt"/>
+<div>
+<p class="font-semibold text-on-surface">Budi Darmawan</p>
+<p class="text-xs text-secondary">ID: 882910</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 text-body-md text-secondary">budi.darmawan@school.edu</td>
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700">Super Admin</span>
+</td>
+<td class="px-6 py-4">
+<span class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-green-50 text-green-700 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                        Aktif
+                                    </span>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- User Row 2 -->
+<tr class="hover:bg-slate-50/30 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-4">
+<img class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm" data-alt="Portrait of a female school administrator with a bright, confident expression. She is wearing a professional gray blazer over a white top. The aesthetic is clean and organized, with a focus on high-contrast legibility. The background shows a modern, bright educational hallway in soft focus, using a palette of white and light gray." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDiM22qVEbwLGL6iLtF-zPraBGpIB_fVFAbTc9uuUfXzRxpb-8X824bpcL_IY8kQ3EFPS4mtMMSCOMzVZnCbHoHiRWt5ydLUshEM0Ttaq6S4DlAkuEWCvMsuJvYlf87Da0OMgyKl2KqUdfcWVC7U_pvbxem7_hMe2WVTciNvOmkdDiI4FbRlhGBZhevabGWkhMdBTOvFoGUSLbItwyMsirJRjDx3QN9RcIuefc4HBSAhbfGyjCRPq_bvwGXAWK-VQQQBY_btQfSB5nK"/>
+<div>
+<p class="font-semibold text-on-surface">Siti Aminah</p>
+<p class="text-xs text-secondary">ID: 882911</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 text-body-md text-secondary">siti.aminah@school.edu</td>
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-green-50 text-green-700">Editor</span>
+</td>
+<td class="px-6 py-4">
+<span class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-green-50 text-green-700 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                        Aktif
+                                    </span>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- User Row 3 -->
+<tr class="hover:bg-slate-50/30 transition-colors group">
+<td class="px-6 py-4">
+<div class="flex items-center gap-4">
+<img class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm" data-alt="Professional studio headshot of a male school operator in his 30s. He has a neat hairstyle and is wearing a dark navy school uniform shirt. The lighting is diffused and modern, creating a professional and dependable atmosphere. The background is a solid light gray, keeping the focus entirely on the person's helpful and focused expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDo8cOoufAaYrwHaUeVzqvd-U9YB8l1YJDNAM_bdkg3t5cqfUd9Uns9r7lGfrJr1kcfY3vJST6OETyNVI7Vu9cYXJ3rFPy_1sYUSMBQN3oyoI6ScDYl_NbQPqgdFBmj3TeSTY-Y7yWn4jkRvuA7wXDk57f7gUl08BSi-SC0D7XAS2g9r3t-VR7vbfWhFOrBZfsDF2kd0oFPigv4mWMUVGmLXQCEbBsPx9ZZxh2A9EUOAj5ebfvbkZy40CFCd993nJ8bduvhSDnFKoAr"/>
+<div>
+<p class="font-semibold text-on-surface">Eko Prasetyo</p>
+<p class="text-xs text-secondary">ID: 882912</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 text-body-md text-secondary">eko.prasetyo@school.edu</td>
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700">Operator</span>
+</td>
+<td class="px-6 py-4">
+<span class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                        Nonaktif
+                                    </span>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- User Row 4 -->
+<tr class="hover:bg-slate-50/30 transition-colors group border-b-0">
+<td class="px-6 py-4">
+<div class="flex items-center gap-4">
+<img class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm" data-alt="Detailed portrait of a young female media coordinator for a school. She is wearing casual yet professional creative attire with a friendly and energetic expression. The environment is a brightly lit media lab with soft technological accents in the background. The overall style is clean, modern, and vibrant, using a warm but professional lighting setup." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAs5EwLMD3bTYAYWAWD8Ts134PJR61TGejf5Mjf_aVVIM8OcMMP55YpggafLXwvbT5q7Porn7DOi3WEADvdSJS-zxT3tENNtTzLBF3TpN5ABaMe_R1PYUv2WUwATGnLEpRJT1pKcjb0poHv0ATp20uTSIACyvXzOZqdDPJowwYqRZWf5G_vfo3oxUgzobpLNEvqBDY9mELaUdMsnwZyjTl99mtTSMY8jeTCE1JguKVxmBHEr9H2cFPwXXNPK67BrtpGTLHX4SUgQl6f"/>
+<div>
+<p class="font-semibold text-on-surface">Maya Lestari</p>
+<p class="text-xs text-secondary">ID: 882913</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 text-body-md text-secondary">maya.lestari@school.edu</td>
+<td class="px-6 py-4">
+<span class="px-3 py-1 rounded-full text-xs font-bold bg-orange-50 text-orange-700">Media</span>
+</td>
+<td class="px-6 py-4">
+<span class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-green-50 text-green-700 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                        Aktif
+                                    </span>
+</td>
+<td class="px-6 py-4 text-right">
+<div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="px-6 py-4 border-t border-slate-100 flex items-center justify-between">
+<p class="text-sm text-secondary">Menampilkan 1-4 dari 124 pengguna</p>
+<div class="flex gap-2">
+<button class="px-3 py-1.5 rounded-lg border border-slate-200 text-secondary hover:bg-slate-50 transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="px-4 py-1.5 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm">1</button>
+<button class="px-4 py-1.5 rounded-lg text-secondary hover:bg-slate-50 transition-colors text-sm">2</button>
+<button class="px-4 py-1.5 rounded-lg text-secondary hover:bg-slate-50 transition-colors text-sm">3</button>
+<button class="px-3 py-1.5 rounded-lg border border-slate-200 text-secondary hover:bg-slate-50 transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Bento-style Quick Actions / Insights Footer -->
+<div class="grid grid-cols-12 gap-gutter mt-stack-lg">
+<div class="col-span-12 md:col-span-4 bg-white p-stack-md rounded-xl shadow-sm border border-slate-100">
+<div class="flex items-center gap-4 mb-4">
+<div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="security" style="font-variation-settings: 'FILL' 1;">security</span>
+</div>
+<h4 class="font-semibold text-on-surface">Audit Log</h4>
+</div>
+<p class="text-sm text-secondary mb-4">Pantau aktivitas akses dan perubahan data oleh administrator.</p>
+<a class="text-blue-700 font-bold text-sm flex items-center gap-1 group" href="#">
+                        Lihat Log
+                        <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+<div class="col-span-12 md:col-span-4 bg-white p-stack-md rounded-xl shadow-sm border border-slate-100">
+<div class="flex items-center gap-4 mb-4">
+<div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="key" style="font-variation-settings: 'FILL' 1;">key</span>
+</div>
+<h4 class="font-semibold text-on-surface">Reset Password</h4>
+</div>
+<p class="text-sm text-secondary mb-4">Permintaan reset password massal untuk seluruh staf pengajar.</p>
+<a class="text-purple-700 font-bold text-sm flex items-center gap-1 group" href="#">
+                        Kelola Kredensial
+                        <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+<div class="col-span-12 md:col-span-4 bg-white p-stack-md rounded-xl shadow-sm border border-slate-100">
+<div class="flex items-center gap-4 mb-4">
+<div class="w-12 h-12 bg-orange-50 text-orange-600 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="assignment_ind" style="font-variation-settings: 'FILL' 1;">assignment_ind</span>
+</div>
+<h4 class="font-semibold text-on-surface">Manajemen Peran</h4>
+</div>
+<p class="text-sm text-secondary mb-4">Konfigurasi izin akses untuk setiap kategori pengguna.</p>
+<a class="text-orange-700 font-bold text-sm flex items-center gap-1 group" href="#">
+                        Atur Peran
+                        <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+</a>
+</div>
+</div>
+</main>
+</div>
+</body></html>

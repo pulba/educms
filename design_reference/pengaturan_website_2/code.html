@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-container": "#e0e3e5",
+                        "inverse-surface": "#2f3037",
+                        "on-surface": "#1a1b22",
+                        "surface-dim": "#dad9e3",
+                        "surface": "#fbf8ff",
+                        "on-secondary-fixed": "#191c1e",
+                        "error-container": "#ffdad6",
+                        "on-tertiary-fixed": "#380d00",
+                        "background": "#fbf8ff",
+                        "on-primary-container": "#a8b8ff",
+                        "surface-container-high": "#e8e7f1",
+                        "primary-container": "#1e40af",
+                        "tertiary-container": "#872d00",
+                        "inverse-on-surface": "#f1f0fa",
+                        "tertiary-fixed": "#ffdbce",
+                        "inverse-primary": "#b8c4ff",
+                        "on-secondary-container": "#626567",
+                        "secondary": "#5c5f61",
+                        "on-tertiary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "outline-variant": "#c4c5d5",
+                        "on-surface-variant": "#444653",
+                        "on-primary-fixed": "#001453",
+                        "on-error-container": "#93000a",
+                        "surface-tint": "#3755c3",
+                        "on-secondary-fixed-variant": "#444749",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed-variant": "#802a00",
+                        "tertiary-fixed-dim": "#ffb59a",
+                        "tertiary": "#611e00",
+                        "surface-variant": "#e3e1eb",
+                        "on-primary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed-dim": "#c4c7c9",
+                        "primary-fixed": "#dde1ff",
+                        "on-primary-fixed-variant": "#173bab",
+                        "secondary-fixed": "#e0e3e5",
+                        "outline": "#757684",
+                        "surface-container": "#eeedf7",
+                        "primary": "#00288e",
+                        "on-secondary": "#ffffff",
+                        "on-background": "#1a1b22",
+                        "surface-container-low": "#f4f2fc",
+                        "surface-container-highest": "#e3e1eb",
+                        "surface-bright": "#fbf8ff",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "on-tertiary-container": "#ffa583"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "8px",
+                        "xl": "12px",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-padding": "32px",
+                        "stack-lg": "48px",
+                        "unit": "8px",
+                        "stack-sm": "12px",
+                        "gutter": "24px",
+                        "stack-md": "24px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Inter"],
+                        "h1": ["Inter"],
+                        "button": ["Inter"],
+                        "h3": ["Inter"],
+                        "h2": ["Inter"],
+                        "body-md": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "h1": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "button": ["16px", {"lineHeight": "1.0", "letterSpacing": "0", "fontWeight": "600"}],
+                        "h3": ["24px", {"lineHeight": "1.4", "letterSpacing": "0", "fontWeight": "600"}],
+                        "h2": ["30px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-inter antialiased">
+<!-- Fixed SideNavBar -->
+<aside class="fixed left-0 top-0 h-full flex flex-col h-screen w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 z-50">
+<div class="px-6 py-8">
+<h1 class="text-xl font-bold text-blue-900 dark:text-white">EduAdmin CMS</h1>
+<p class="text-xs text-slate-500 mt-1 uppercase tracking-wider font-semibold">District Administrator</p>
+</div>
+<nav class="flex-1 px-4 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="edit_note">edit_note</span>
+<span class="font-medium">Content Management</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 font-semibold border-r-4 border-blue-800 rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-medium">School Settings</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+<span class="font-medium">Student Data</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span class="font-medium">Staff Portal</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="assessment">assessment</span>
+<span class="font-medium">Reports</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="campaign">campaign</span>
+<span class="font-medium">Broadcast</span>
+</a></nav>
+<div class="p-4 border-t border-slate-100 dark:border-slate-800">
+<div class="flex items-center gap-3 p-2">
+<img alt="School Administrator Profile" class="w-10 h-10 rounded-full border-2 border-primary-container" data-alt="A professional portrait of a school administrator, a middle-aged woman with a confident and warm expression, wearing a tailored navy blazer. The background is a brightly lit, modern office environment with soft focus. The lighting is natural and flattering, emphasizing a dependable and organized professional persona consistent with the academic clarity design system." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAy_6eMWB7JplEM2jjQ4CvDzuiWOWEa5xLzah6NsflavAgCTxghehb10uTFic5HsCYlQcEnL2amIFTUy61rPGVdPBM7W3GV-2YFYwqTGLc-jcXlgxuqgBbsd3QoD3aZvCl84_dsaNoXdfdnBMgRiYZqtRwtS6Rjc2dVTDUclPMesiVpaWg1enatytAaXHwMUuvpmqIqWFhT8PSzPs0fMwOB029C3dV315YZKAwMD9pN7GIg6-L2RUZbulZ-V_myPew96Gpn-T6Vx0Ue"/>
+<div>
+<p class="text-sm font-bold text-slate-900 dark:text-white">Admin User</p>
+<p class="text-xs text-slate-500">Super Admin</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="ml-64 flex flex-col min-h-screen">
+<!-- Sticky TopNavBar -->
+<header class="sticky top-0 z-40 flex justify-between items-center px-8 py-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+<div class="flex items-center gap-8">
+<h2 class="text-lg font-bold text-slate-900 dark:text-white">School CMS Settings</h2>
+<nav class="hidden md:flex gap-6">
+<a class="text-sm text-blue-800 dark:text-blue-400 font-bold border-b-2 border-blue-800 dark:border-blue-400 pb-1" href="#">Umum</a>
+<a class="text-sm text-slate-500 dark:text-slate-400 hover:text-blue-700 transition-colors" href="#">Kontak &amp; Alamat</a>
+<a class="text-sm text-slate-500 dark:text-slate-400 hover:text-blue-700 transition-colors" href="#">Sosial Media</a>
+<a class="text-sm text-slate-500 dark:text-slate-400 hover:text-blue-700 transition-colors" href="#">Tampilan</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden lg:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" data-icon="search">search</span>
+<input class="pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-sm focus:ring-2 focus:ring-blue-800 w-64" placeholder="Search settings..." type="text"/>
+</div>
+<button class="material-symbols-outlined p-2 text-slate-500 hover:bg-slate-100 rounded-full" data-icon="notifications">notifications</button>
+<button class="material-symbols-outlined p-2 text-slate-500 hover:bg-slate-100 rounded-full" data-icon="help_outline">help_outline</button>
+<button class="bg-primary-container text-white px-6 py-2 rounded-lg font-button text-button hover:bg-blue-900 transition-all active:scale-95 shadow-md">
+                    Simpan Perubahan
+                </button>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 p-10 max-w-6xl mx-auto w-full">
+<div class="mb-10">
+<h1 class="font-h1 text-h1 text-slate-900 mb-2">Pengaturan Website</h1>
+<p class="font-body-lg text-body-lg text-slate-500">Kelola identitas dasar dan tampilan platform CMS sekolah Anda.</p>
+</div>
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Left Column: Form Fields -->
+<div class="col-span-12 lg:col-span-8 space-y-8">
+<!-- Section: Umum (General Info) -->
+<section class="bg-white dark:bg-slate-900 rounded-xl p-8 shadow-sm border border-slate-100 dark:border-slate-800">
+<div class="flex items-center gap-2 mb-6">
+<span class="material-symbols-outlined text-blue-800" data-icon="info">info</span>
+<h3 class="font-h3 text-h3 text-slate-900">Informasi Umum</h3>
+</div>
+<div class="space-y-6">
+<div class="group">
+<label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Nama Sekolah</label>
+<input class="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800 transition-all outline-none" placeholder="Masukkan nama sekolah" type="text" value="SMA Negeri 1 Jakarta"/>
+</div>
+<div class="group">
+<label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Moto Sekolah</label>
+<input class="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800 transition-all outline-none" placeholder="Masukkan moto sekolah" type="text" value="Cerdas, Berintegritas, Berprestasi"/>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="space-y-3">
+<label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">Logo Sekolah</label>
+<div class="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-6 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 transition-colors cursor-pointer group">
+<div class="w-16 h-16 bg-white dark:bg-slate-800 rounded-lg shadow-sm mb-3 flex items-center justify-center border border-slate-100">
+<span class="material-symbols-outlined text-3xl text-slate-400 group-hover:text-blue-800 transition-colors" data-icon="upload_file">upload_file</span>
+</div>
+<p class="text-xs font-semibold text-blue-800">Klik untuk upload logo</p>
+<p class="text-[10px] text-slate-400 mt-1 text-center">PNG atau SVG (Maks. 2MB)</p>
+</div>
+</div>
+<div class="space-y-3">
+<label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">Favicon</label>
+<div class="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-6 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 transition-colors cursor-pointer group">
+<div class="w-10 h-10 bg-white dark:bg-slate-800 rounded-lg shadow-sm mb-3 flex items-center justify-center border border-slate-100">
+<span class="material-symbols-outlined text-xl text-slate-400 group-hover:text-blue-800 transition-colors" data-icon="add_photo_alternate">add_photo_alternate</span>
+</div>
+<p class="text-xs font-semibold text-blue-800">Upload favicon</p>
+<p class="text-[10px] text-slate-400 mt-1 text-center">ICO atau PNG (16x16 atau 32x32)</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section: Tampilan (Appearance) -->
+<section class="bg-white dark:bg-slate-900 rounded-xl p-8 shadow-sm border border-slate-100 dark:border-slate-800">
+<div class="flex items-center gap-2 mb-6">
+<span class="material-symbols-outlined text-blue-800" data-icon="palette">palette</span>
+<h3 class="font-h3 text-h3 text-slate-900">Tampilan &amp; Tema</h3>
+</div>
+<div class="space-y-8">
+<div>
+<label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">Warna Utama (Primary Color)</label>
+<div class="flex flex-wrap gap-4">
+<button class="w-12 h-12 rounded-full bg-blue-800 ring-4 ring-blue-100 ring-offset-2 flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-sm" data-icon="check">check</span>
+</button>
+<button class="w-12 h-12 rounded-full bg-emerald-700 hover:ring-2 ring-emerald-200 transition-all"></button>
+<button class="w-12 h-12 rounded-full bg-indigo-700 hover:ring-2 ring-indigo-200 transition-all"></button>
+<button class="w-12 h-12 rounded-full bg-rose-700 hover:ring-2 ring-rose-200 transition-all"></button>
+<button class="w-12 h-12 rounded-full border border-slate-200 flex items-center justify-center hover:bg-slate-50 transition-colors">
+<span class="material-symbols-outlined text-slate-400" data-icon="colorize">colorize</span>
+</button>
+</div>
+</div>
+<div>
+<label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">Mode Gelap / Terang</label>
+<div class="flex gap-4">
+<button class="flex-1 border-2 border-blue-800 bg-white dark:bg-slate-800 rounded-xl p-4 flex items-center gap-4 group">
+<div class="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center text-blue-800 dark:text-blue-400">
+<span class="material-symbols-outlined" data-icon="light_mode">light_mode</span>
+</div>
+<div class="text-left">
+<p class="font-bold text-slate-900 dark:text-white">Light Mode</p>
+<p class="text-xs text-slate-500">Bersih &amp; Terang</p>
+</div>
+<span class="material-symbols-outlined ml-auto text-blue-800" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<button class="flex-1 border-2 border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 rounded-xl p-4 flex items-center gap-4 hover:border-slate-300 transition-all">
+<div class="w-10 h-10 rounded-lg bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-600">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+</div>
+<div class="text-left">
+<p class="font-bold text-slate-900 dark:text-white">Dark Mode</p>
+<p class="text-xs text-slate-500">Fokus &amp; Modern</p>
+</div>
+</button>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Quick Preview & Stats -->
+<div class="col-span-12 lg:col-span-4 space-y-gutter">
+<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 overflow-hidden shadow-sm sticky top-32">
+<div class="p-6 border-b border-slate-50 dark:border-slate-800">
+<h4 class="font-bold text-slate-900 dark:text-white">Pratinjau Situs</h4>
+<p class="text-xs text-slate-500">Tampilan di mata publik</p>
+</div>
+<div class="p-4 bg-slate-100 dark:bg-slate-800">
+<div class="bg-white dark:bg-slate-900 rounded-lg shadow-lg overflow-hidden aspect-video border border-slate-200 dark:border-slate-700">
+<div class="h-6 bg-slate-50 dark:bg-slate-800 border-b flex items-center px-3 gap-1">
+<div class="w-2 h-2 rounded-full bg-rose-400"></div>
+<div class="w-2 h-2 rounded-full bg-amber-400"></div>
+<div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+<div class="ml-2 h-3 w-24 bg-slate-200 dark:bg-slate-700 rounded-full"></div>
+</div>
+<div class="p-4">
+<div class="flex items-center gap-2 mb-4">
+<div class="w-8 h-8 rounded bg-blue-800 flex items-center justify-center text-[10px] text-white font-bold">L</div>
+<div class="space-y-1">
+<div class="h-2 w-20 bg-slate-900 dark:bg-white rounded"></div>
+<div class="h-1 w-12 bg-slate-400 rounded"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded"></div>
+<div class="h-3 w-4/5 bg-slate-100 dark:bg-slate-800 rounded"></div>
+<div class="h-24 w-full bg-blue-50 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-blue-800/30 text-4xl" data-icon="image">image</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="p-6 space-y-4">
+<div class="flex justify-between items-center text-sm">
+<span class="text-slate-500">Status Publikasi</span>
+<span class="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-md text-xs font-bold uppercase">Online</span>
+</div>
+<div class="flex justify-between items-center text-sm">
+<span class="text-slate-500">Terakhir Update</span>
+<span class="text-slate-900 dark:text-white font-medium">12 Okt 2023</span>
+</div>
+<button class="w-full py-2 flex items-center justify-center gap-2 text-blue-800 font-semibold border border-blue-800 rounded-lg hover:bg-blue-50 transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="visibility">visibility</span>
+                                Lihat Situs Utama
+                            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- kontak & alamat section (Separated for clarity as requested in content list) -->
+<div class="mt-8 grid grid-cols-12 gap-gutter mb-24">
+<div class="col-span-12 lg:col-span-12">
+<section class="bg-white dark:bg-slate-900 rounded-xl p-8 shadow-sm border border-slate-100 dark:border-slate-800">
+<div class="flex items-center gap-2 mb-6">
+<span class="material-symbols-outlined text-blue-800" data-icon="location_on">location_on</span>
+<h3 class="font-h3 text-h3 text-slate-900">Kontak &amp; Alamat</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+<div class="space-y-6">
+<div>
+<label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Alamat Lengkap</label>
+<textarea class="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800 transition-all outline-none resize-none" placeholder="Masukkan alamat lengkap sekolah..." rows="4">Jl. Budi Utomo No.7, Ps. Baru, Sawah Besar, Jakarta Pusat, DKI Jakarta 10710</textarea>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Nomor Telepon</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm" data-icon="call">call</span>
+<input class="w-full pl-10 pr-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800 outline-none" type="text" value="(021) 3440313"/>
+</div>
+</div>
+<div>
+<label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Email Sekolah</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm" data-icon="mail">mail</span>
+<input class="w-full pl-10 pr-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800 outline-none" type="email" value="info@sman1jakarta.sch.id"/>
+</div>
+</div>
+</div>
+</div>
+<div class="space-y-3">
+<label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">Lokasi Google Maps</label>
+<div class="rounded-xl overflow-hidden border border-slate-200 h-[220px] relative group">
+<img alt="Google Maps Location Placeholder" class="w-full h-full object-cover grayscale-[0.5] group-hover:grayscale-0 transition-all duration-500" data-alt="A stylized digital map interface showing a pinpoint location over a metropolitan city grid. The map uses a clean, professional aesthetic with soft blues and grays, matching the academic clarity UI. The lighting is digital and clear, representing a precise GPS coordinate display for an educational institution's contact page." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDi9KA5G29mbfkSmayMDFuOH3VR33PR2X9UZXsuREol8gaIPhkuA3jdo78ktmGkgusKGVQq_m5RiemZKBzeDkLRMn2wbL-xYaPNoHgpstjxiMazwS1dUiSD2OsFOiXk1qPUdAihY4fXQwXNrtTMPMSFy2ouI1UzOJ4mBwGenMm-NflcmCaq-Vww5G40A7o5c-ubujQ6BuqxoDVBcsOpow6fc0UD5SjsCSD5uzfdS0kMijU5BPmm0DVPhGcKqA6dX4Pw3JZLpbKSwbhH"/>
+<div class="absolute inset-0 bg-slate-900/20 flex items-center justify-center">
+<button class="bg-white text-slate-900 px-4 py-2 rounded-full font-bold text-sm shadow-xl flex items-center gap-2 hover:bg-blue-50 transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="map">map</span>
+                                            Buka Editor Peta
+                                        </button>
+</div>
+</div>
+<p class="text-[10px] text-slate-500 italic">Peta ini akan ditampilkan pada halaman 'Kontak Kami' di website utama.</p>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- Footer Action Bar (Sticky at Bottom) -->
+<footer class="sticky bottom-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-t border-slate-200 dark:border-slate-800 px-10 py-4 flex items-center justify-between">
+<div class="flex items-center gap-2 text-slate-500">
+<span class="material-symbols-outlined text-sm" data-icon="sync">sync</span>
+<span class="text-xs">Terakhir disimpan otomatis pada 14:32</span>
+</div>
+<div class="flex gap-4">
+<button class="px-6 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">Batalkan Perubahan</button>
+<button class="bg-blue-800 text-white px-8 py-2 rounded-lg font-bold shadow-lg hover:bg-blue-900 transition-all active:scale-95 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm" data-icon="save">save</span>
+                    Simpan Perubahan
+                </button>
+</div>
+</footer>
+</div>
+</body></html>
