@@ -1,8 +1,9 @@
 ---
 import AdminLayout from "@/layouts/AdminLayout.astro";
 import { OsisManager } from "@/components/admin/OsisManager";
+const userRole = Astro.locals.user?.role || "viewer";
 ---
 
 <AdminLayout title="Pengurus OSIS">
-  <OsisManager client:load />
+  <OsisManager client:idle userRole={userRole} />
 </AdminLayout>

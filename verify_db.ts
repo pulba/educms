@@ -1,46 +1,37 @@
 import { createClient } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
-import * as schema from "./src/db/schema";
 import 'dotenv/config';
 
 const client = createClient({
-  url: process.env.TURSO_CONNECTION_URL || '',
+  url: process.env.TURSO_CONNECTION_URL || 'file:local.db',
   authToken: process.env.TURSO_AUTH_TOKEN || '',
 });
 
-const db = drizzle(client, { schema });
+async function verify() {
+  console.log("=== Verifying Database ===\n");
 
-async function verifyBrandingPersistence() {
-  console.log("Fetching latest school profile from Turso DB...");
-  const data = await db.select().from(schema.schoolProfile).limit(1);
-  if (data.length > 0) {
-    const row = data[0];
-    const brandingFields = [
-      'themeColorPrimary',
-      'themeColorBackground',
-      'themeColorSurface',
-      'themeColorText',
-      'themeColorHeading',
-      'themeColorLink',
-      'themeColorLinkHover',
-      'themeColorBorder',
-      'themeColorAccent',
-      'themeColorBadge',
-      'themeColorSecondary',
-      'themeColorTertiary',
-      'themeColorNeutral'
-    ];
-    
-    const result: Record<string, any> = {};
-    for (const key of brandingFields) {
-        if (key in row) {
-            result[key] = (row as any)[key];
-        }
-    }
-    console.log(JSON.stringify(result, null, 2));
-  } else {
-    console.log("No profile found.");
+  // 1. Check extracurriculars columns
+  const schema = await client.execute("PRAGMA table_info(extracurriculars)");
+  const cols = schema.rows.map((r: any) => r[1]);
+  console.log("Extracurriculars columns:", cols.join(", "));
+  console.log("  achievements_count exists:", cols.includes("achievements_count"));
+  console.log("  achievements_list exists:", cols.includes("achievements_list"));
+
+  // 2. Check school_profile terminology column
+  const profileSchema = await client.execute("PRAGMA table_info(school_profile)");
+  const profileCols = profileSchema.rows.map((r: any) => r[1]);
+  console.log("\nSchool_profile has terminology:", profileCols.includes("terminology"));
+
+  // 3. Check actual data
+  const data = await client.execute("SELECT id, name, slug, achievements_count, achievements_list FROM extracurriculars");
+  console.log("\nExtracurriculars data:");
+  for (const row of data.rows) {
+    console.log(`  [${row[0]}] ${row[1]} (slug: ${row[2]}) - achievements: ${row[3]}`);
   }
+
+  // 4. Check terminology in school_profile
+  const profile = await client.execute("SELECT terminology FROM school_profile LIMIT 1");
+  const termValue = profile.rows[0]?.[0];
+  console.log("\nTerminology value:", termValue ? "SET (" + String(termValue).substring(0, 80) + "...)" : "NULL (will use defaults)");
 }
 
-verifyBrandingPersistence().catch(console.error).finally(() => process.exit(0));
+verify().catch(console.error).finally(() => process.exit(0));

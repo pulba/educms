@@ -17,6 +17,7 @@ import {
   Target
 } from "lucide-react";
 import { toast } from "sonner";
+import { MediaPickerDialog } from "./MediaPickerDialog";
 import { 
   PrincipalSummaryCard, 
   VisionMissionCard, 
@@ -100,24 +101,7 @@ const EDIT_SECTIONS = {
 };
 
 function ImageUpload({ value, onChange }: { value: string; onChange: (url: string) => void }) {
-  const [isUploading, setIsUploading] = useState(false);
-
-  const handleUpload = async (file: File) => {
-    setIsUploading(true);
-    const formData = new FormData();
-    formData.append("file", file);
-    try {
-      const res = await fetch("/api/upload", { method: "POST", body: formData });
-      if (!res.ok) throw new Error("Upload gagal");
-      const data = await res.json();
-      onChange(data.url);
-      toast.success("Gambar berhasil diupload");
-    } catch {
-      toast.error("Gagal upload gambar");
-    } finally {
-      setIsUploading(false);
-    }
-  };
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   return (
     <div className="space-y-3">
@@ -125,16 +109,23 @@ function ImageUpload({ value, onChange }: { value: string; onChange: (url: strin
         <div className="relative rounded-lg overflow-hidden border bg-slate-50 group">
           <img src={value} alt="Preview" className="w-full h-40 object-cover" />
           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-            <Button type="button" variant="secondary" size="sm" onClick={() => onChange("")}>Ganti Gambar</Button>
+            <Button type="button" variant="secondary" size="sm" onClick={() => setPickerOpen(true)}>Ganti Gambar</Button>
+            <Button type="button" variant="destructive" size="sm" onClick={() => onChange("")}>Hapus</Button>
           </div>
         </div>
       ) : (
-        <label className="border-2 border-dashed rounded-lg p-8 text-center cursor-pointer hover:border-blue-700/50 hover:bg-blue-50/30 transition-all block">
-          {isUploading ? <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-blue-700" /> : <ImageIcon className="h-6 w-6 mx-auto mb-2 text-slate-400" />}
-          <p className="text-sm font-medium text-slate-600">{isUploading ? "Mengupload..." : "Klik untuk upload gambar"}</p>
-          <input type="file" accept="image/*" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) handleUpload(file); }} />
-        </label>
+        <button type="button" onClick={() => setPickerOpen(true)} className="w-full border-2 border-dashed rounded-lg p-8 text-center cursor-pointer hover:border-blue-700/50 hover:bg-blue-50/30 transition-all block">
+          <ImageIcon className="h-6 w-6 mx-auto mb-2 text-slate-400" />
+          <p className="text-sm font-medium text-slate-600">Klik untuk pilih dari Media Library</p>
+        </button>
       )}
+
+      <MediaPickerDialog
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        onSelect={(url) => onChange(url)}
+        title="Pilih Gambar"
+      />
     </div>
   );
 }
@@ -323,7 +314,7 @@ export function SchoolProfileEditor() {
                     )}
                     {field.type === "textarea" && (
                       <Textarea
-                        rows={field.rows || 3}
+                        rows={'rows' in field ? field.rows : 3}
                         value={data[field.key] || ""}
                         onChange={(e) => updateField(field.key, e.target.value)}
                         className="rounded-lg border-slate-300 focus:border-blue-700 focus:ring-blue-700/10 min-h-[100px]"

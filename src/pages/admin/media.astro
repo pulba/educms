@@ -1,8 +1,9 @@
 ---
 import AdminLayout from "@/layouts/AdminLayout.astro";
 import { MediaManager } from "@/components/admin/MediaManager";
+const userRole = Astro.locals.user?.role || "viewer";
 ---
 
 <AdminLayout title="Media Library">
-  <MediaManager client:load />
+  <MediaManager client:idle userRole={userRole} />
 </AdminLayout>

@@ -29,6 +29,8 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MediaPickerDialog } from "./MediaPickerDialog";
 import { BrandingStudio } from "./BrandingStudio";
+import { TerminologyStudio } from "./TerminologyStudio";
+import { SettingsSkeleton } from "./AdminSkeletons";
 
 interface ImageUploadProps {
   value: string;
@@ -170,9 +172,11 @@ const SimpleColorRow = ({ label, desc, colorKey, value, onChange }: { label: str
 
 interface PremiumSettingsCenterProps {
   defaultTab?: string;
+  userRole?: string;
 }
 
-export function PremiumSettingsCenter({ defaultTab = "identity" }: PremiumSettingsCenterProps) {
+export function PremiumSettingsCenter({ defaultTab = "identity", userRole = "viewer" }: PremiumSettingsCenterProps) {
+  const isAdmin = userRole === "admin";
   const [data, setData] = useState<Record<string, any>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -254,11 +258,8 @@ export function PremiumSettingsCenter({ defaultTab = "identity" }: PremiumSettin
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
-        <div className="relative">
-          <div className="w-12 h-12 rounded-full border-4 border-slate-100 border-t-blue-700 animate-spin"></div>
-        </div>
-        <p className="text-slate-500 font-medium animate-pulse">Memuat Pengaturan...</p>
+      <div className="max-w-6xl mx-auto pb-32 animate-in fade-in duration-500">
+        <SettingsSkeleton />
       </div>
     );
   }
@@ -363,6 +364,10 @@ export function PremiumSettingsCenter({ defaultTab = "identity" }: PremiumSettin
                 <TabsTrigger value="appearance" className="rounded-lg px-3 sm:px-5 py-3 sm:py-3.5 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700 data-[state=active]:shadow-none font-bold gap-1.5 sm:gap-2 text-slate-500 whitespace-nowrap shrink-0 text-xs sm:text-sm snap-start transition-colors">
                   <Palette size={14} className="sm:w-4 sm:h-4" />
                   Tampilan & Branding
+                </TabsTrigger>
+                <TabsTrigger value="terminology" className="rounded-lg px-3 sm:px-5 py-3 sm:py-3.5 data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700 data-[state=active]:shadow-none font-bold gap-1.5 sm:gap-2 text-slate-500 whitespace-nowrap shrink-0 text-xs sm:text-sm snap-start transition-colors">
+                  <Settings2 size={14} className="sm:w-4 sm:h-4" />
+                  Kamus Terminologi
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -768,6 +773,10 @@ export function PremiumSettingsCenter({ defaultTab = "identity" }: PremiumSettin
               </Card>
             </div>
           </div>
+        </TabsContent>
+        {/* --- TAB: KAMUS TERMINOLOGI --- */}
+        <TabsContent value="terminology" className="animate-in fade-in slide-in-from-bottom-2 duration-300 outline-none">
+          <TerminologyStudio data={data} updateField={updateField} />
         </TabsContent>
       </Tabs>
 

@@ -6,7 +6,6 @@ import {
   admissionMajors,
   registrationSequences,
   registrationStatusLogs,
-  activityLogs,
 } from "@/db/schema";
 import { eq, and, like, desc, sql } from "drizzle-orm";
 
@@ -290,7 +289,7 @@ export const POST: APIRoute = async ({ request }) => {
         );
       }
 
-      if (major[0].quota > 0 && major[0].currentApplicants >= major[0].quota) {
+      if ((major[0].quota ?? 0) > 0 && (major[0].currentApplicants ?? 0) >= (major[0].quota ?? 0)) {
         return new Response(
           JSON.stringify({ error: `Kuota jurusan "${major[0].name}" sudah penuh` }),
           { status: 409, headers: { "Content-Type": "application/json" } }

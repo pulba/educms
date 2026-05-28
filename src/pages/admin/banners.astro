@@ -1,8 +1,9 @@
 ---
 import AdminLayout from "@/layouts/AdminLayout.astro";
 import { BannerManager } from "@/components/admin/BannerManager";
+const userRole = Astro.locals.user?.role || "viewer";
 ---
 
 <AdminLayout title="Banners & Gallery">
-  <BannerManager client:load />
+  <BannerManager client:idle userRole={userRole} />
 </AdminLayout>

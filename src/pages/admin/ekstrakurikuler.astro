@@ -1,0 +1,17 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { ExtracurricularManager } from "@/components/admin/ExtracurricularManager";
+import { db } from "@/db";
+import { schoolProfile } from "@/db/schema";
+import { getSchoolTerminology } from "@/lib/terminology";
+
+const userRole = Astro.locals.user?.role || "viewer";
+
+const profileResult = await db.select({ terminology: schoolProfile.terminology }).from(schoolProfile).limit(1);
+const term = getSchoolTerminology(profileResult[0]?.terminology ?? null);
+const pageTitle = `Manajemen ${term.dictionary.extracurricular?.label ?? "Ekstrakurikuler"}`;
+---
+
+<AdminLayout title={pageTitle}>
+  <ExtracurricularManager client:idle userRole={userRole} />
+</AdminLayout>

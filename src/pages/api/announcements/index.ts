@@ -12,7 +12,10 @@ export const GET: APIRoute = async () => {
 
     return new Response(JSON.stringify(allAnnouncements), {
       status: 200,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "private, max-age=60, stale-while-revalidate=300",
+      },
     });
   } catch (error) {
     console.error(error);

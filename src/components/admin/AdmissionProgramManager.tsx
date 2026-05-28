@@ -33,6 +33,7 @@ import {
   DoorOpen,
 } from "lucide-react";
 import { toast } from "sonner";
+import { CardGridSkeleton } from "./AdminSkeletons";
 
 interface AdmissionProgram {
   id: number;
@@ -67,9 +68,11 @@ const emptyForm = {
 
 interface Props {
   initialData?: AdmissionProgram[];
+  userRole?: string;
 }
 
-export function AdmissionProgramManager({ initialData }: Props) {
+export function AdmissionProgramManager({ initialData, userRole = "viewer" }: Props) {
+  const canEdit = userRole === "admin" || userRole === "editor";
   const [programs, setPrograms] = useState<AdmissionProgram[]>(initialData || []);
   const [isLoading, setIsLoading] = useState(!initialData);
   const [formOpen, setFormOpen] = useState(false);
@@ -206,23 +209,25 @@ export function AdmissionProgramManager({ initialData }: Props) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col md:flex-row justify-between gap-4 ">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Program Penerimaan</h1>
           <p className="text-muted-foreground text-sm">
             Kelola program penerimaan peserta didik baru (misal: SPMB 2026, PPDB Gelombang 1).
           </p>
         </div>
-        <Button onClick={openAddForm}>
-          <Plus className="mr-2 h-4 w-4" />
-          Tambah Program
-        </Button>
+        {canEdit && (
+          <Button onClick={openAddForm}>
+            <Plus className="mr-2 h-4 w-4" />
+            Tambah Program
+          </Button>
+        )}
       </div>
 
       {/* List */}
       {isLoading ? (
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 animate-spin" />
+        <div className="animate-in fade-in duration-500">
+          <CardGridSkeleton count={4} />
         </div>
       ) : programs.length === 0 ? (
         <div className="border-2 border-dashed rounded-lg p-12 text-center text-muted-foreground">
@@ -276,43 +281,49 @@ export function AdmissionProgramManager({ initialData }: Props) {
                 </div>
               </CardContent>
               <CardFooter className="pt-0 flex justify-between items-center border-t px-6 py-3 bg-muted/20">
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center space-x-2">
-                    <Switch
-                      id={`active-${p.id}`}
-                      checked={p.isActive}
-                      onCheckedChange={() => handleToggle(p.id, "isActive", p.isActive)}
-                    />
-                    <Label htmlFor={`active-${p.id}`} className="text-xs cursor-pointer">
-                      <Power className="h-3 w-3 inline mr-1" />
-                      Aktif
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Switch
-                      id={`open-${p.id}`}
-                      checked={p.registrationOpen}
-                      onCheckedChange={() => handleToggle(p.id, "registrationOpen", p.registrationOpen)}
-                    />
-                    <Label htmlFor={`open-${p.id}`} className="text-xs cursor-pointer">
-                      <DoorOpen className="h-3 w-3 inline mr-1" />
-                      Buka
-                    </Label>
-                  </div>
-                </div>
-                <div className="flex gap-1">
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditForm(p)}>
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-destructive hover:text-destructive"
-                    onClick={() => setDeleteId(p.id)}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
+                {canEdit ? (
+                  <>
+                    <div className="flex items-center gap-4">
+                      <div className="flex items-center space-x-2">
+                        <Switch
+                          id={`active-${p.id}`}
+                          checked={p.isActive}
+                          onCheckedChange={() => handleToggle(p.id, "isActive", p.isActive)}
+                        />
+                        <Label htmlFor={`active-${p.id}`} className="text-xs cursor-pointer">
+                          <Power className="h-3 w-3 inline mr-1" />
+                          Aktif
+                        </Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Switch
+                          id={`open-${p.id}`}
+                          checked={p.registrationOpen}
+                          onCheckedChange={() => handleToggle(p.id, "registrationOpen", p.registrationOpen)}
+                        />
+                        <Label htmlFor={`open-${p.id}`} className="text-xs cursor-pointer">
+                          <DoorOpen className="h-3 w-3 inline mr-1" />
+                          Buka
+                        </Label>
+                      </div>
+                    </div>
+                    <div className="flex gap-1">
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditForm(p)}>
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:text-destructive"
+                        onClick={() => setDeleteId(p.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-xs text-slate-400">Hanya baca</div>
+                )}
               </CardFooter>
             </Card>
           ))}

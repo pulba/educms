@@ -97,7 +97,7 @@ export const GET: APIRoute = async ({ url }) => {
       "Pekerjaan Ibu": r.motherOccupation || "",
       "Program": r.programTitle || "",
       "Jurusan": r.majorName || "-",
-      "Status": statusLabels[r.status] || r.status,
+      "Status": statusLabels[r.status ?? ""] || r.status,
       "Catatan Admin": r.adminNote || "",
       "Tanggal Daftar": r.createdAt ? new Date(r.createdAt).toLocaleDateString("id-ID") : "",
     }));

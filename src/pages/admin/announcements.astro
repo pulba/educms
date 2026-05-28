@@ -1,8 +1,9 @@
 ---
 import AdminLayout from "@/layouts/AdminLayout.astro";
 import { AnnouncementManager } from "@/components/admin/AnnouncementManager";
+const userRole = Astro.locals.user?.role || "viewer";
 ---
 
 <AdminLayout title="Pengumuman">
-  <AnnouncementManager client:load />
+  <AnnouncementManager client:idle userRole={userRole} />
 </AdminLayout>

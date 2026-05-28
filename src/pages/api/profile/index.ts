@@ -13,6 +13,15 @@ export const GET: APIRoute = async () => {
       // Drizzle returns camelCase keys as defined in schema.ts
       const row = allProfiles[0];
       profileData = row;
+      
+      // Parse terminology if it exists and is a string
+      if (typeof row.terminology === 'string' && row.terminology.trim() !== '') {
+        try {
+          (profileData as any).terminology = JSON.parse(row.terminology);
+        } catch (e) {
+          console.error("Error parsing terminology JSON in GET API", e);
+        }
+      }
     }
 
     return new Response(JSON.stringify(profileData), {
@@ -33,14 +42,24 @@ export const PUT: APIRoute = async ({ request }) => {
     // or we just pass the object directly to drizzle.
     
     // Filter out id just in case
-    const { id, ...updateData } = body;
+    const { id, terminology, ...updateData } = body;
+    
+    // Convert terminology object to string if it is an object
+    const finalUpdateData = { ...updateData };
+    if (terminology !== undefined) {
+      if (typeof terminology === 'object') {
+        finalUpdateData.terminology = JSON.stringify(terminology);
+      } else {
+        finalUpdateData.terminology = terminology;
+      }
+    }
 
     const existing = await db.select().from(schoolProfile).limit(1);
 
     if (existing.length > 0) {
       await db
         .update(schoolProfile)
-        .set(updateData)
+        .set(finalUpdateData)
         .where(eq(schoolProfile.id, existing[0].id));
     } else {
       await db.insert(schoolProfile).values(updateData as any);

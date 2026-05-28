@@ -1,12 +1,11 @@
 ---
 import AdminLayout from "@/layouts/AdminLayout.astro";
 import AdminStatCard from "@/components/admin/AdminStatCard.astro";
-import { AdminActivityTable } from "@/components/admin/AdminActivityTable";
 import { AdminQuickAction } from "@/components/admin/AdminQuickAction";
-import { AdminWebStats } from "@/components/admin/AdminWebStats";
+import { AdminGAStats } from "@/components/admin/AdminGAStats";
 import { AdminPopularNews } from "@/components/admin/AdminPopularNews";
 import { db } from "@/db";
-import { posts, galleries, inbox, activityLogs, registrations, admissionPrograms, admissionMajors } from "@/db/schema";
+import { posts, galleries, inbox, registrations, admissionPrograms, admissionMajors } from "@/db/schema";
 import { count, eq, desc, and, sql, gte } from "drizzle-orm";
 
 // ── SSR: All queries in parallel — zero waterfall ──
@@ -22,7 +21,6 @@ const [
   unreadInboxRes,
   topPosts,
   latestPosts,
-  dbActivities,
   activePrograms,
   nearFullMajors,
 ] = await Promise.all([
@@ -44,8 +42,6 @@ const [
     id: posts.id, title: posts.title, slug: posts.slug, excerpt: posts.excerpt,
     featuredImage: posts.featuredImage, tags: posts.tags, viewCount: posts.viewCount, createdAt: posts.createdAt,
   }).from(posts).where(eq(posts.status, "published")).orderBy(desc(posts.createdAt)).limit(5),
-  // Activity logs
-  db.select().from(activityLogs).orderBy(desc(activityLogs.createdAt)).limit(5),
   // Active programs with endDate for urgency
   db.select({
     id: admissionPrograms.id, title: admissionPrograms.title,
@@ -78,7 +74,7 @@ const stats = [
     badgeText: todayCount > 0 ? `+${todayCount} hari ini` : "0 hari ini",
     badgeColor: todayCount > 0 ? "bg-blue-50 text-blue-600" : "bg-slate-50 text-slate-400",
     linkText: "Lihat pendaftar",
-    linkHref: "/admin/admissions/registrations",
+    linkHref: "/admin/admissions?tab=registrations",
   },
   {
     title: "Perlu Verifikasi",
@@ -87,7 +83,7 @@ const stats = [
     badgeText: pendingCount > 0 ? "segera proses" : "semua terverifikasi",
     badgeColor: pendingCount > 0 ? "bg-amber-50 text-amber-600" : "bg-emerald-50 text-emerald-600",
     linkText: pendingCount > 0 ? "Verifikasi sekarang" : "Lihat data",
-    linkHref: "/admin/admissions/registrations?status=pending",
+    linkHref: "/admin/admissions?tab=registrations&status=pending",
   },
   {
     title: "Program Aktif",
@@ -96,7 +92,7 @@ const stats = [
     badgeText: activeCount > 0 ? `${activeCount} program dibuka` : "belum ada program",
     badgeColor: activeCount > 0 ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-500",
     linkText: "Kelola program",
-    linkHref: "/admin/admissions/programs",
+    linkHref: "/admin/admissions?tab=programs",
   },
   {
     title: "Berita Terbit",
@@ -129,7 +125,7 @@ if (activeCount === 0) {
     title: 'Tidak ada program penerimaan aktif',
     description: 'Pendaftaran tidak bisa dilakukan oleh calon siswa.',
     cta: 'Buka program',
-    href: '/admin/admissions/programs',
+    href: '/admin/admissions?tab=programs',
   });
 }
 
@@ -141,7 +137,7 @@ if (pendingCount > 0) {
     title: `${pendingCount} pendaftar menunggu verifikasi`,
     description: 'Segera proses agar calon siswa tidak menunggu terlalu lama.',
     cta: 'Verifikasi sekarang',
-    href: '/admin/admissions/registrations?status=pending',
+    href: '/admin/admissions?tab=registrations&status=pending',
   });
 }
 
@@ -158,7 +154,7 @@ for (const prog of activePrograms) {
         title: `"${prog.title}" tutup dalam ${daysLeft} hari`,
         description: `Pendaftaran berakhir pada ${new Date(prog.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}.`,
         cta: 'Lihat program',
-        href: '/admin/admissions/programs',
+        href: '/admin/admissions?tab=programs',
       });
     } else if (daysLeft <= 0 && prog.registrationOpen) {
       urgencyAlerts.push({
@@ -167,7 +163,7 @@ for (const prog of activePrograms) {
         title: `"${prog.title}" sudah melewati tanggal tutup`,
         description: 'Program ini masih terbuka padahal tanggal akhir sudah terlewat.',
         cta: 'Tutup program',
-        href: '/admin/admissions/programs',
+        href: '/admin/admissions?tab=programs',
       });
     }
   }
@@ -183,7 +179,7 @@ for (const m of nearFullMajors) {
       title: `Kuota "${m.name}" sudah penuh`,
       description: `${m.currentApplicants}/${m.quota} pendaftar.`,
       cta: 'Kelola jurusan',
-      href: '/admin/admissions/majors',
+      href: '/admin/admissions?tab=majors',
     });
   } else if (pct >= 80) {
     urgencyAlerts.push({
@@ -192,7 +188,7 @@ for (const m of nearFullMajors) {
       title: `Kuota "${m.name}" hampir penuh (${pct}%)`,
       description: `${m.currentApplicants}/${m.quota} pendaftar.`,
       cta: 'Lihat jurusan',
-      href: '/admin/admissions/majors',
+      href: '/admin/admissions?tab=majors',
     });
   }
 }
@@ -208,14 +204,6 @@ if (unreadCount > 0) {
     href: '/admin/inbox',
   });
 }
-
-// ── Website Stats ──
-const webStats = {
-  totalPageViews: totalViewsRes[0]?.value || 0,
-  totalPublishedPosts: publishedPostsRes[0].value,
-  totalRegistrations: totalRegs,
-  activePrograms: activeCount,
-};
 
 // ── Helpers ──
 function getRelativeTime(dateString: string) {
@@ -236,31 +224,11 @@ function excerptAction(action: string, maxLen = 55) {
   return action.substring(0, maxLen).trimEnd() + "…";
 }
 
-// ── Activity Feed (real data, with module icon) ──
-let activities = dbActivities.map((log) => ({
-  user: log.userName,
-  action: excerptAction(log.action),
-  time: getRelativeTime(log.createdAt),
-  status: log.status as any,
-  avatar: log.userAvatar || undefined,
-  module: log.moduleName || 'Sistem',
-}));
-
-if (activities.length === 0) {
-  activities = [{
-    user: "Sistem",
-    action: "Belum ada aktivitas tercatat",
-    time: "—",
-    status: "Info" as any,
-    module: "General",
-  }];
-}
-
 // ── Quick Actions (admissions first) ──
 const actions = [
-  { title: "Verifikasi Pendaftaran", description: `${pendingCount} menunggu`, icon: "domain_verification", href: "/admin/admissions/registrations?status=pending" },
-  { title: "Data Pendaftar", description: "Kelola pendaftaran", icon: "how_to_reg", href: "/admin/admissions/registrations" },
-  { title: "Program Penerimaan", description: `${activeCount} program aktif`, icon: "school", href: "/admin/admissions/programs" },
+  { title: "Verifikasi Pendaftaran", description: `${pendingCount} menunggu`, icon: "domain_verification", href: "/admin/admissions?tab=registrations&status=pending" },
+  { title: "Data Pendaftar", description: "Kelola pendaftaran", icon: "how_to_reg", href: "/admin/admissions?tab=registrations" },
+  { title: "Program Penerimaan", description: `${activeCount} program aktif`, icon: "school", href: "/admin/admissions?tab=programs" },
   { title: "Tambah Berita", description: "Buat berita baru", icon: "edit_document", href: "/admin/posts/new" },
   { title: "Upload Banner", description: "Banner utama", icon: "image", href: "/admin/banners" },
   { title: "Pesan Masuk", description: `${unreadCount} belum dibaca`, icon: "mail", href: "/admin/inbox" },
@@ -305,11 +273,16 @@ const currentDate = new Intl.DateTimeFormat('id-ID', {
         </div>
       </div>
       <div class="hidden md:block w-24 h-24 flex-shrink-0 opacity-80">
-        <img
-          src="https://illustrations.popsy.co/amber/student-going-to-school.svg"
-          alt=""
-          class="w-full h-full object-contain drop-shadow-sm"
-        />
+        <svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Simple school/education illustration -->
+          <circle cx="48" cy="48" r="44" fill="#FEF3C7" opacity="0.6"/>
+          <rect x="30" y="38" width="36" height="28" rx="3" fill="#F59E0B" opacity="0.9"/>
+          <polygon points="48,22 28,38 68,38" fill="#D97706"/>
+          <rect x="44" y="50" width="8" height="16" rx="1" fill="#FEF3C7"/>
+          <rect x="34" y="43" width="7" height="7" rx="1" fill="#FEF3C7" opacity="0.9"/>
+          <rect x="55" y="43" width="7" height="7" rx="1" fill="#FEF3C7" opacity="0.9"/>
+          <circle cx="48" cy="30" r="3" fill="#FEF3C7"/>
+        </svg>
       </div>
     </div>
   </div>
@@ -357,19 +330,14 @@ const currentDate = new Intl.DateTimeFormat('id-ID', {
     {stats.map((stat) => <AdminStatCard {...stat} />)}
   </div>
 
+  <!-- Google Analytics Tracking -->
+  <AdminGAStats client:visible />
+
   <!-- Main Content Grid -->
-  <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-8">
-    <div class="flex flex-col h-auto">
-      <AdminActivityTable activities={activities} />
-    </div>
+  <div class="mb-8">
     <div class="flex flex-col">
       <AdminQuickAction actions={actions} />
     </div>
-  </div>
-
-  <!-- Full Width Web Stats -->
-  <div class="w-full mb-8">
-    <AdminWebStats {...webStats} />
   </div>
 
   <!-- News Section (adaptive title) -->

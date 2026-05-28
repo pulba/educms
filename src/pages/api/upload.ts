@@ -1,14 +1,7 @@
 import type { APIRoute } from "astro";
-import { v2 as cloudinary } from "cloudinary";
 import { db } from "@/db";
 import { media } from "@/db/schema";
 import { checkMediaOperationRateLimit, getUploadCost } from "@/lib/ratelimit";
-
-cloudinary.config({
-  cloud_name: import.meta.env.CLOUDINARY_CLOUD_NAME,
-  api_key: import.meta.env.CLOUDINARY_API_KEY,
-  api_secret: import.meta.env.CLOUDINARY_API_SECRET,
-});
 
 export const POST: APIRoute = async ({ request, locals }) => {
   let uploadedPublicId: string | null = null;
@@ -29,17 +22,43 @@ export const POST: APIRoute = async ({ request, locals }) => {
       if (!rl.allowed) return rl.response!;
     }
 
-    // Convert file to base64 data URI
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const base64 = buffer.toString("base64");
-    const dataUri = `data:${file.type};base64,${base64}`;
+    const cloudName = import.meta.env.CLOUDINARY_CLOUD_NAME;
+    const apiKey = import.meta.env.CLOUDINARY_API_KEY;
+    const apiSecret = import.meta.env.CLOUDINARY_API_SECRET;
 
-    // Upload to Cloudinary
-    const result = await cloudinary.uploader.upload(dataUri, {
-      folder: "school-cms",
-      resource_type: "auto",
+    if (!cloudName || !apiKey || !apiSecret) {
+      throw new Error("Missing Cloudinary credentials in env");
+    }
+
+    // Generate signature using Web Crypto API (Cloudflare Worker compatible)
+    const timestamp = Math.round(new Date().getTime() / 1000).toString();
+    const folder = "school-cms";
+    const strToSign = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
+
+    const encoder = new TextEncoder();
+    const data = encoder.encode(strToSign);
+    const hashBuffer = await crypto.subtle.digest('SHA-1', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    const signature = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+    // Upload to Cloudinary via REST API (multipart/form-data)
+    const uploadFd = new FormData();
+    uploadFd.append("file", file); // pass binary file directly!
+    uploadFd.append("folder", folder);
+    uploadFd.append("timestamp", timestamp);
+    uploadFd.append("api_key", apiKey);
+    uploadFd.append("signature", signature);
+
+    const cloudinaryResponse = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, {
+      method: 'POST',
+      body: uploadFd
     });
+
+    const result = await cloudinaryResponse.json();
+
+    if (!cloudinaryResponse.ok) {
+      throw new Error(`Cloudinary upload failed: ${result.error?.message || cloudinaryResponse.statusText}`);
+    }
     
     uploadedPublicId = result.public_id;
 
@@ -76,10 +95,31 @@ export const POST: APIRoute = async ({ request, locals }) => {
     // Compensating Action: Cleanup orphan file in Cloudinary if DB insert fails
     if (uploadedPublicId) {
       console.log(`[Compensating Action] Rolling back Cloudinary upload: ${uploadedPublicId}`);
-      // Fire and forget (non-blocking)
-      cloudinary.uploader.destroy(uploadedPublicId).catch((err) => {
+      try {
+        const cloudName = import.meta.env.CLOUDINARY_CLOUD_NAME;
+        const apiKey = import.meta.env.CLOUDINARY_API_KEY;
+        const apiSecret = import.meta.env.CLOUDINARY_API_SECRET;
+        const timestamp = Math.round(new Date().getTime() / 1000).toString();
+        const strToSign = `public_id=${uploadedPublicId}&timestamp=${timestamp}${apiSecret}`;
+        
+        const encoder = new TextEncoder();
+        const hashBuffer = await crypto.subtle.digest('SHA-1', encoder.encode(strToSign));
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const signature = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+        const destroyFd = new FormData();
+        destroyFd.append("public_id", uploadedPublicId);
+        destroyFd.append("timestamp", timestamp);
+        destroyFd.append("api_key", apiKey);
+        destroyFd.append("signature", signature);
+
+        fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`, {
+          method: 'POST',
+          body: destroyFd
+        }).catch(err => console.error(`[Compensating Action Failed] Orphan file left in Cloudinary: ${uploadedPublicId}`, err));
+      } catch (err) {
         console.error(`[Compensating Action Failed] Orphan file left in Cloudinary: ${uploadedPublicId}`, err);
-      });
+      }
     }
 
     return new Response("Upload failed", { status: 500 });

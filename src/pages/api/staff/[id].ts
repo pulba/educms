@@ -7,16 +7,18 @@ export const PUT: APIRoute = async ({ params, request }) => {
   try {
     const id = parseInt(params.id!);
     const body = await request.json();
-    const { name, nip, position, photo, description } = body;
+    const { name, title, subject, imageUrl, bio, sortOrder, category } = body;
 
     const result = await db
       .update(staff)
       .set({
         name,
-        nip: nip || null,
-        position: position || null,
-        photo: photo || null,
-        description: description || null,
+        title,
+        subject: subject || null,
+        imageUrl,
+        bio: bio || null,
+        sortOrder: sortOrder ?? undefined,
+        category: category || undefined,
       })
       .where(eq(staff.id, id))
       .returning();

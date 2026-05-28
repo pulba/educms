@@ -12,6 +12,10 @@ import {
 import { Loader2, UploadCloud, Trash2, Copy, Search, Image as ImageIcon, FileText, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { getOptimizedMediaUrl } from "@/lib/cloudinary";
+import { format } from "date-fns";
+import { id } from "date-fns/locale";
+import { MediaGridSkeleton } from "./AdminSkeletons";
+import { compressImage } from "@/lib/compress-image";
 
 interface MediaItem {
   id: number;
@@ -33,19 +37,20 @@ interface PaginationInfo {
 // ─── Memoized Grid Item ───────────────────────────────────────────
 const MediaGridItem = memo(function MediaGridItem({
   item,
-  onCopy,
-  onDelete,
-  isDeleting,
-  deleteId,
+  isSelected,
+  onClick,
 }: {
   item: MediaItem;
-  onCopy: (url: string) => void;
-  onDelete: (id: number) => void;
-  isDeleting: boolean;
-  deleteId: number | null;
+  isSelected: boolean;
+  onClick: (item: MediaItem) => void;
 }) {
   return (
-    <div className="group relative rounded-md border bg-card text-card-foreground shadow-sm overflow-hidden">
+    <button 
+      onClick={() => onClick(item)}
+      className={`group relative rounded-md border bg-card text-card-foreground shadow-sm overflow-hidden text-left transition-all ${
+        isSelected ? "ring-2 ring-blue-600 scale-[0.98]" : "hover:border-slate-300"
+      }`}
+    >
       <div className="aspect-square bg-muted flex items-center justify-center overflow-hidden">
         {item.type?.startsWith("image") ? (
           <img
@@ -58,19 +63,10 @@ const MediaGridItem = memo(function MediaGridItem({
           <FileText className="h-12 w-12 text-muted-foreground opacity-50" />
         )}
       </div>
-      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-        <Button size="icon" variant="secondary" className="h-8 w-8" onClick={() => onCopy(item.url)} title="Copy URL">
-          <Copy className="h-4 w-4" />
-        </Button>
-        <Button size="icon" variant="destructive" className="h-8 w-8" onClick={() => onDelete(item.id)} title="Hapus File" disabled={isDeleting}>
-          {isDeleting && deleteId === item.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-        </Button>
+      <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/60 to-transparent p-2 pt-8 opacity-0 group-hover:opacity-100 transition-opacity flex items-end">
+        <p className="text-white text-xs truncate drop-shadow-sm font-medium">{item.name}</p>
       </div>
-      <div className="p-2 text-xs truncate">
-        <p className="font-medium truncate" title={item.name}>{item.name}</p>
-        <p className="text-muted-foreground mt-0.5">{formatBytes(item.size)}</p>
-      </div>
-    </div>
+    </button>
   );
 });
 
@@ -84,13 +80,16 @@ function formatBytes(bytes: number | null) {
 }
 
 // ─── Main Component ───────────────────────────────────────────────
-export function MediaManager() {
+export function MediaManager({ userRole = "viewer" }: { userRole?: string }) {
+  const canUpload = userRole === "admin" || userRole === "editor" || userRole === "author";
+  const canDelete = userRole === "admin" || userRole === "editor";
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [pagination, setPagination] = useState<PaginationInfo>({ page: 1, limit: 30, total: 0, totalPages: 0 });
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
 
   // Delete dialog
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -133,19 +132,47 @@ export function MediaManager() {
 
   const handleUpload = useCallback(async (file: File) => {
     setIsUploading(true);
-    const formData = new FormData();
-    formData.append("file", file);
     try {
+      // Compress image before upload (browser-side)
+      const compressed = await compressImage(file);
+      const originalKB = (file.size / 1024).toFixed(0);
+      const compressedKB = (compressed.size / 1024).toFixed(0);
+
+      if (compressed.size < file.size) {
+        const savings = ((1 - compressed.size / file.size) * 100).toFixed(0);
+        toast.info(`Dikompres: ${originalKB}KB → ${compressedKB}KB (${savings}% lebih kecil)`);
+      }
+
+      // Preserve original filename (compressImage returns blob without name)
+      const originalName = file.name.replace(/\.\w+$/, '.webp');
+      const namedFile = new File([compressed], originalName, { type: compressed.type });
+
+      const formData = new FormData();
+      formData.append("file", namedFile);
       const res = await fetch("/api/upload", { method: "POST", body: formData });
       if (!res.ok) throw new Error("Upload gagal");
+      const uploadResult = await res.json();
+
+      // Optimistically add new item to grid immediately
+      const newItem: MediaItem = {
+        id: uploadResult.id,
+        name: originalName,
+        url: uploadResult.url,
+        type: "image",
+        size: namedFile.size,
+        uploadedBy: null,
+        createdAt: new Date().toISOString(),
+      };
+      setMedia(prev => [newItem, ...prev]);
+      setPagination(prev => ({ ...prev, total: prev.total + 1 }));
+
       toast.success("File berhasil diupload");
-      fetchMedia(1, debouncedSearch); // Refresh to page 1
     } catch {
       toast.error("Gagal upload file");
     } finally {
       setIsUploading(false);
     }
-  }, [fetchMedia, debouncedSearch]);
+  }, []);
 
   const handleDelete = useCallback(async () => {
     if (!deleteId || isDeleting) return;
@@ -168,6 +195,9 @@ export function MediaManager() {
         }
         fetchMedia(pagination.page, debouncedSearch);
         setDeleteId(null);
+        if (selectedMedia?.id === deleteId) {
+          setSelectedMedia(null);
+        }
       } else {
         toast.error(data.error || "Gagal menghapus file");
       }
@@ -198,6 +228,7 @@ export function MediaManager() {
             <span className="text-xs text-slate-400">({pagination.total} file)</span>
           </p>
         </div>
+        {canUpload && (
         <div>
           <label className="cursor-pointer">
             <Button asChild disabled={isUploading}>
@@ -209,6 +240,7 @@ export function MediaManager() {
             <input type="file" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) handleUpload(file); e.target.value = ""; }} />
           </label>
         </div>
+        )}
       </div>
 
       {/* Search */}
@@ -219,8 +251,8 @@ export function MediaManager() {
 
       {/* Grid */}
       {isLoading ? (
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 animate-spin" />
+        <div className="animate-in fade-in duration-500">
+          <MediaGridSkeleton />
         </div>
       ) : media.length === 0 ? (
         <div className="border-2 border-dashed rounded-lg p-12 text-center text-muted-foreground">
@@ -229,19 +261,18 @@ export function MediaManager() {
           <p className="text-sm">{search ? "Tidak ada file yang cocok." : "Belum ada file yang diupload."}</p>
         </div>
       ) : (
-        <>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-            {media.map((item) => (
-              <MediaGridItem
-                key={item.id}
-                item={item}
-                onCopy={handleCopy}
-                onDelete={handleDeleteClick}
-                isDeleting={isDeleting}
-                deleteId={deleteId}
-              />
-            ))}
-          </div>
+        <div className="flex flex-col lg:flex-row items-start gap-6">
+          <div className="flex-1 w-full space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {media.map((item) => (
+                <MediaGridItem
+                  key={item.id}
+                  item={item}
+                  isSelected={selectedMedia?.id === item.id}
+                  onClick={setSelectedMedia}
+                />
+              ))}
+            </div>
 
           {/* Pagination */}
           {pagination.totalPages > 1 && (
@@ -269,7 +300,80 @@ export function MediaManager() {
               </div>
             </div>
           )}
-        </>
+          </div>
+
+          {/* Right Sidebar Details */}
+          {selectedMedia && (
+            <div className="w-full lg:w-80 shrink-0 border bg-card rounded-xl p-4 space-y-5 shadow-sm sticky top-6">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold">Detail Gambar</h3>
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedMedia(null)}>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <div className="aspect-square bg-slate-100 rounded-lg overflow-hidden border flex items-center justify-center">
+                {selectedMedia.type?.startsWith("image") ? (
+                  <img
+                    src={getOptimizedMediaUrl(selectedMedia.url, 400)}
+                    alt={selectedMedia.name}
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <FileText className="h-16 w-16 text-slate-300" />
+                )}
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <p className="text-xs text-muted-foreground font-medium mb-1">Nama File</p>
+                  <p className="text-sm font-medium break-all">{selectedMedia.name}</p>
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-muted-foreground font-medium mb-1">Ukuran</p>
+                    <p className="text-sm">{formatBytes(selectedMedia.size)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground font-medium mb-1">Diunggah Pada</p>
+                    <p className="text-sm">{selectedMedia.createdAt ? format(new Date(selectedMedia.createdAt), "dd MMM yyyy", { locale: id }) : "-"}</p>
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-xs text-muted-foreground font-medium mb-1">URL</p>
+                  <div className="flex gap-2">
+                    <input 
+                      type="text" 
+                      value={selectedMedia.url} 
+                      readOnly 
+                      className="flex-1 text-xs px-3 py-2 bg-slate-50 border rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500" 
+                      onClick={(e) => (e.target as HTMLInputElement).select()}
+                    />
+                    <Button variant="secondary" size="icon" className="shrink-0" onClick={() => handleCopy(selectedMedia.url)}>
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {canDelete && (
+                <div className="pt-4 border-t">
+                  <Button 
+                    variant="destructive" 
+                    className="w-full" 
+                    onClick={() => handleDeleteClick(selectedMedia.id)}
+                    disabled={isDeleting && deleteId === selectedMedia.id}
+                  >
+                    {isDeleting && deleteId === selectedMedia.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+                    Hapus Permanen
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       )}
 
       {/* Delete Dialog */}

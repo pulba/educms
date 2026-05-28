@@ -1,8 +1,9 @@
 ---
 import AdminLayout from "@/layouts/AdminLayout.astro";
 import { InboxMasterDetail } from "@/components/admin/InboxMasterDetail";
+const userRole = Astro.locals.user?.role || "viewer";
 ---
 
 <AdminLayout title="Pesan Masuk">
-  <InboxMasterDetail client:load />
+  <InboxMasterDetail client:idle userRole={userRole} />
 </AdminLayout>

@@ -2,8 +2,8 @@
 import AdminLayout from "@/layouts/AdminLayout.astro";
 import { PostsTable } from "@/components/admin/PostsTable";
 import { db } from "@/db";
-import { posts, users } from "@/db/schema";
-import { eq, desc, sql } from "drizzle-orm";
+import { posts } from "@/db/schema";
+import { desc, sql } from "drizzle-orm";
 
 // SSR: fetch first page of posts directly from DB — no API waterfall
 const limit = 10;
@@ -18,10 +18,9 @@ const allPosts = await db
     tags: posts.tags,
     createdAt: posts.createdAt,
     updatedAt: posts.updatedAt,
-    authorName: users.displayName,
+    authorId: posts.authorId,
   })
   .from(posts)
-  .leftJoin(users, eq(posts.authorId, users.id))
   .orderBy(desc(posts.createdAt))
   .limit(limit)
   .offset(0);
@@ -52,6 +51,6 @@ const initialData = {
     <h1 class="text-fluid-h1 font-bold text-slate-900 tracking-tight">Daftar Berita</h1>
   </div>
 
-  <PostsTable client:idle initialData={initialData} />
+  <PostsTable client:idle initialData={initialData} userRole={Astro.locals.user?.role || "viewer"} userId={Astro.locals.user?.uid || ""} />
 </AdminLayout>
 

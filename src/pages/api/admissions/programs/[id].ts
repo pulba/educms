@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { db } from "@/db";
-import { admissionPrograms, admissionMajors, registrations, registrationSequences, activityLogs } from "@/db/schema";
+import { admissionPrograms, admissionMajors, registrations, registrationSequences } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { slugify } from "@/lib/slugify";
 
@@ -127,19 +127,7 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
       );
     }
 
-    const user = locals.user;
-    await db
-      .insert(activityLogs)
-      .values({
-        userId: user?.id || null,
-        userName: user?.name || "Admin",
-        userAvatar: user?.photoUrl || null,
-        action: `memperbarui program penerimaan "${title}"`,
-        moduleName: "Penerimaan",
-        status: "Berhasil",
-        createdAt: now,
-      })
-      .catch((err: any) => console.error("Activity log failed:", err));
+    // Activity log removed
 
     return new Response(JSON.stringify(result[0]), {
       status: 200,
@@ -195,27 +183,7 @@ export const PATCH: APIRoute = async ({ params, request, locals }) => {
       );
     }
 
-    const user = locals.user;
-    const actions: string[] = [];
-    if (typeof body.isActive === "boolean") {
-      actions.push(body.isActive ? "mengaktifkan" : "menonaktifkan");
-    }
-    if (typeof body.registrationOpen === "boolean") {
-      actions.push(body.registrationOpen ? "membuka pendaftaran" : "menutup pendaftaran");
-    }
-
-    await db
-      .insert(activityLogs)
-      .values({
-        userId: user?.id || null,
-        userName: user?.name || "Admin",
-        userAvatar: user?.photoUrl || null,
-        action: `${actions.join(" & ")} program "${result[0].title}"`,
-        moduleName: "Penerimaan",
-        status: "Berhasil",
-        createdAt: now,
-      })
-      .catch((err: any) => console.error("Activity log failed:", err));
+    // Activity log removed
 
     return new Response(JSON.stringify(result[0]), {
       status: 200,
@@ -278,20 +246,7 @@ export const DELETE: APIRoute = async ({ params, locals }) => {
       );
     }
 
-    const user = locals.user;
-    const now = new Date().toISOString();
-    await db
-      .insert(activityLogs)
-      .values({
-        userId: user?.id || null,
-        userName: user?.name || "Admin",
-        userAvatar: user?.photoUrl || null,
-        action: `menghapus program penerimaan "${result[0].title}"`,
-        moduleName: "Penerimaan",
-        status: "Berhasil",
-        createdAt: now,
-      })
-      .catch((err: any) => console.error("Activity log failed:", err));
+    // Activity log removed
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,

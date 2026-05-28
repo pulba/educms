@@ -5,7 +5,6 @@ import {
   admissionPrograms,
   admissionMajors,
   registrationStatusLogs,
-  activityLogs,
 } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 
@@ -165,19 +164,7 @@ export const PATCH: APIRoute = async ({ params, request, locals }) => {
         })
         .catch((err: any) => console.error("Status log failed:", err));
 
-      // Activity log
-      await db
-        .insert(activityLogs)
-        .values({
-          userId: user?.id || null,
-          userName: user?.name || "Admin",
-          userAvatar: user?.photoUrl || null,
-          action: `mengubah status pendaftar "${current[0].fullName}" dari ${previousStatus} ke ${status}`,
-          moduleName: "Penerimaan",
-          status: "Berhasil",
-          createdAt: now,
-        })
-        .catch((err: any) => console.error("Activity log failed:", err));
+      // Activity log removed
     }
 
     return new Response(JSON.stringify(result[0]), {

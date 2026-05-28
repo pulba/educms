@@ -1,8 +1,9 @@
 ---
 import AdminLayout from "@/layouts/AdminLayout.astro";
-import { PremiumSettingsCenter } from "@/components/admin/PremiumSettingsCenter";
+import { SettingsHub } from "@/components/admin/SettingsHub";
+const userRole = Astro.locals.user?.role || "viewer";
 ---
 
 <AdminLayout title="Pengaturan Website">
-  <PremiumSettingsCenter client:load defaultTab="identity" />
+  <SettingsHub client:idle userRole={userRole} />
 </AdminLayout>

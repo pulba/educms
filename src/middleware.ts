@@ -1,9 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
 import { verifySessionToken, SESSION_COOKIE_NAME } from "@/lib/auth-server";
-import { db } from "@/db";
-import { users } from "@/db/schema";
-import { eq } from "drizzle-orm";
 import { checkAdminMutationRateLimit, checkPublicReadRateLimit } from "@/lib/ratelimit";
+import { normalizeRole } from "@/lib/rbac";
 
 // ─── Route Classification ───────────────────────────────────────
 // Routes that NEVER require authentication
@@ -145,71 +143,26 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return redirect("/admin/login");
   }
 
-  // ─── Authorization (Database Lookup by Email) ───────────────
-  const email = tokenPayload.email;
-  if (!email) {
-    cookies.delete(SESSION_COOKIE_NAME, { path: "/" });
-    if (isApiRoute) {
-      return new Response(
-        JSON.stringify({ error: "Forbidden: no email in session" }),
-        { status: 403, headers: { "Content-Type": "application/json" } }
-      );
-    }
-    return redirect("/admin/login");
-  }
-
-  const dbUser = await db.query.users.findFirst({
-    where: eq(users.email, email),
-  });
-
-  if (!dbUser || !dbUser.isActive) {
-    // User not registered in DB or suspended
-    cookies.delete(SESSION_COOKIE_NAME, { path: "/" });
-    if (isApiRoute) {
-      return new Response(
-        JSON.stringify({
-          error: dbUser
-            ? "Forbidden: account suspended"
-            : "Forbidden: unregistered account",
-        }),
-        { status: 403, headers: { "Content-Type": "application/json" } }
-      );
-    }
-    return redirect("/admin/login");
-  }
-
-  // ─── Session Version Revocation Check ───────────────────────
-  if (tokenPayload.sv !== dbUser.sessionVersion) {
-    // Session was revoked (admin incremented sessionVersion)
-    cookies.delete(SESSION_COOKIE_NAME, { path: "/" });
-    if (isApiRoute) {
-      return new Response(
-        JSON.stringify({ error: "Unauthorized: session revoked" }),
-        { status: 401, headers: { "Content-Type": "application/json" } }
-      );
-    }
-    return redirect("/admin/login");
-  }
-
   // ─── Attach Authorized User to Locals ───────────────────────
+  // All user data comes from the JWT session token (populated at login
+  // from Firebase Custom Claims). No database query needed.
   context.locals.user = {
-    id: dbUser.id,
-    uid: dbUser.uid,
-    email: dbUser.email,
-    name: dbUser.displayName || "Admin",
-    displayName: dbUser.displayName || null,
-    photoUrl: dbUser.photoUrl || null,
-    role: dbUser.role || "operator",
+    id: tokenPayload.uid,
+    uid: tokenPayload.uid,
+    email: tokenPayload.email,
+    name: tokenPayload.name || "Admin",
+    displayName: tokenPayload.name || null,
+    photoUrl: tokenPayload.photoUrl || null,
+    role: normalizeRole(tokenPayload.role),
   };
 
   // ─── Admin Mutation Rate Limiting (Phase 3) ─────────────────
   // Only check for API mutations (POST/PUT/PATCH/DELETE)
   // Skips routes with dedicated Phase 1/2 limiters automatically
   if (isApiRoute && MUTATION_METHODS.has(method.toUpperCase())) {
-    const rl = await checkAdminMutationRateLimit(dbUser.id, pathname, method);
+    const rl = await checkAdminMutationRateLimit(tokenPayload.uid, pathname, method);
     if (!rl.allowed) return rl.response!;
   }
 
   return next();
 });
-

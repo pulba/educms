@@ -48,7 +48,10 @@ import {
   Filter,
   SortAsc,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { MediaPickerDialog } from "./MediaPickerDialog";
 import { toast } from "sonner";
+import { StatCardsSkeleton, TableSkeleton } from "./AdminSkeletons";
 
 interface StaffMember {
   id: number;
@@ -74,7 +77,8 @@ const emptyForm: Omit<StaffMember, "id"> = {
   nip: "",
 };
 
-export function StaffManager() {
+export function StaffManager({ userRole = "viewer" }: { userRole?: string }) {
+  const canEdit = userRole === "admin" || userRole === "editor";
   const [staffList, setStaffList] = useState<StaffMember[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -85,7 +89,7 @@ export function StaffManager() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [isSaving, setIsSaving] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
 
   // Delete states
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -208,26 +212,6 @@ export function StaffManager() {
     }
   };
 
-  const handlePhotoUpload = async (file: File) => {
-    setIsUploading(true);
-    const formData = new FormData();
-    formData.append("file", file);
-    try {
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      if (!res.ok) throw new Error("Upload gagal");
-      const data = await res.json();
-      setForm((prev) => ({ ...prev, imageUrl: data.url }));
-      toast.success("Foto berhasil diupload");
-    } catch {
-      toast.error("Gagal upload foto");
-    } finally {
-      setIsUploading(false);
-    }
-  };
-
   // Stats calculation
   const stats = useMemo(() => {
     const totalGuru = staffList.filter(s => s.category === "Guru").length;
@@ -256,12 +240,21 @@ export function StaffManager() {
           <h2 className="text-3xl font-bold tracking-tight text-slate-900">Guru & Staff</h2>
           <p className="text-slate-500 font-medium">Kelola data seluruh pengajar dan staf operasional sekolah Anda.</p>
         </div>
+        {canEdit && (
         <Button onClick={openAddForm} className="bg-blue-700 hover:bg-blue-800 shadow-md transition-all h-11 px-6 rounded-xl gap-2 font-semibold">
           <Plus className="h-5 w-5" />
           Tambah Guru
         </Button>
+        )}
       </div>
 
+      {isLoading ? (
+        <div className="space-y-8 animate-in fade-in duration-500">
+          <StatCardsSkeleton />
+          <TableSkeleton rows={6} cols={5} />
+        </div>
+      ) : (
+      <>
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="bg-white p-6 rounded-2xl border border-slate-300 shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
@@ -339,8 +332,8 @@ export function StaffManager() {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto">
-          <Table>
+        <div className="w-full overflow-x-auto">
+          <Table style={{ minWidth: "800px" }}>
             <TableHeader>
               <TableRow className="bg-slate-50/50 hover:bg-slate-50/50">
                 <TableHead className="px-8 py-4 font-bold text-xs uppercase tracking-widest text-slate-500">Foto & Nama</TableHead>
@@ -351,13 +344,7 @@ export function StaffManager() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isLoading ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="h-32 text-center">
-                    <Loader2 className="h-6 w-6 animate-spin mx-auto text-blue-700" />
-                  </TableCell>
-                </TableRow>
-              ) : filteredStaff.length === 0 ? (
+              {filteredStaff.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="h-32 text-center text-slate-400 font-medium">
                     {search ? "Data tidak ditemukan." : "Belum ada data."}
@@ -412,6 +399,7 @@ export function StaffManager() {
                       )}
                     </TableCell>
                     <TableCell className="px-8 py-5 text-right">
+                      {canEdit && (
                       <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button 
                           variant="ghost" 
@@ -430,6 +418,7 @@ export function StaffManager() {
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))
@@ -438,6 +427,8 @@ export function StaffManager() {
           </Table>
         </div>
       </div>
+      </>
+      )}
 
       {/* Add/Edit Dialog */}
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
@@ -473,29 +464,12 @@ export function StaffManager() {
                       type="button"
                       variant="outline"
                       size="sm"
-                      asChild
-                      disabled={isUploading}
+                      onClick={() => setMediaPickerOpen(true)}
                       className="rounded-xl border-slate-300 font-bold"
                     >
-                      <span>
-                        {isUploading ? (
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        ) : (
-                          <Plus className="mr-2 h-4 w-4" />
-                        )}
-                        {isUploading ? "Uploading..." : "Pilih Foto"}
-                      </span>
+                      <Plus className="mr-2 h-4 w-4" />
+                      Pilih dari Media Library
                     </Button>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handlePhotoUpload(file);
-                        e.target.value = "";
-                      }}
-                    />
                   </label>
                   {form.imageUrl && (
                     <Button
@@ -653,6 +627,13 @@ export function StaffManager() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <MediaPickerDialog
+        open={mediaPickerOpen}
+        onOpenChange={setMediaPickerOpen}
+        onSelect={(url) => setForm((prev) => ({ ...prev, imageUrl: url }))}
+        title="Pilih Foto Profil"
+      />
     </div>
   );
 }

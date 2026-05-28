@@ -35,8 +35,8 @@ export function MediaPickerDialog({ open, onOpenChange, onSelect, title = "Pilih
     setIsLoading(true);
     try {
       const res = await fetch("/api/media");
-      const data = await res.json();
-      setMediaItems(data);
+      const json = await res.json();
+      setMediaItems(json.data || json || []);
     } catch {
       toast.error("Gagal memuat media library");
     } finally {
@@ -64,8 +64,12 @@ export function MediaPickerDialog({ open, onOpenChange, onSelect, title = "Pilih
         setCompressionInfo(`Dikompres: ${originalSize}KB → ${compressedSize}KB`);
       }
 
+      // Preserve original filename (compressImage returns blob without name)
+      const originalName = file.name.replace(/\.\w+$/, '.webp');
+      const namedFile = new File([compressed], originalName, { type: compressed.type });
+
       const formData = new FormData();
-      formData.append("file", compressed);
+      formData.append("file", namedFile);
 
       const res = await fetch("/api/upload", { method: "POST", body: formData });
       if (!res.ok) throw new Error("Upload gagal");

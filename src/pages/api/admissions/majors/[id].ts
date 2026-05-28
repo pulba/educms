@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { db } from "@/db";
-import { admissionMajors, registrations, activityLogs } from "@/db/schema";
+import { admissionMajors, registrations } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 import { slugify } from "@/lib/slugify";
 
@@ -50,20 +50,7 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
       );
     }
 
-    const user = locals.user;
-    const now = new Date().toISOString();
-    await db
-      .insert(activityLogs)
-      .values({
-        userId: user?.id || null,
-        userName: user?.name || "Admin",
-        userAvatar: user?.photoUrl || null,
-        action: `memperbarui jurusan "${name}"`,
-        moduleName: "Penerimaan",
-        status: "Berhasil",
-        createdAt: now,
-      })
-      .catch((err: any) => console.error("Activity log failed:", err));
+    // Activity log removed
 
     return new Response(JSON.stringify(result[0]), {
       status: 200,
@@ -164,20 +151,7 @@ export const DELETE: APIRoute = async ({ params, locals }) => {
       );
     }
 
-    const user = locals.user;
-    const now = new Date().toISOString();
-    await db
-      .insert(activityLogs)
-      .values({
-        userId: user?.id || null,
-        userName: user?.name || "Admin",
-        userAvatar: user?.photoUrl || null,
-        action: `menghapus jurusan "${result[0].name}"`,
-        moduleName: "Penerimaan",
-        status: "Berhasil",
-        createdAt: now,
-      })
-      .catch((err: any) => console.error("Activity log failed:", err));
+    // Activity log removed
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,

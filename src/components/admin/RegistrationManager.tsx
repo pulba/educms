@@ -113,6 +113,7 @@ interface Props {
     pagination: PaginationInfo;
   };
   initialPrograms?: Program[];
+  userRole?: string;
 }
 
 // ─── Status Config ──────────────────────────────────────────
@@ -137,7 +138,8 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 // ─── Main Component ─────────────────────────────────────────
-export function RegistrationManager({ initialData, initialPrograms }: Props) {
+export function RegistrationManager({ initialData, initialPrograms, userRole = "viewer" }: Props) {
+  const canManage = userRole === "admin" || userRole === "editor";
   const [regs, setRegs] = useState<Registration[]>(initialData?.data || []);
   const [pagination, setPagination] = useState<PaginationInfo>(
     initialData?.pagination || { page: 1, limit: 20, total: 0, totalPages: 0 }
@@ -148,7 +150,13 @@ export function RegistrationManager({ initialData, initialPrograms }: Props) {
 
   // Filters
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("status") || "all";
+    }
+    return "all";
+  });
   const [programFilter, setProgramFilter] = useState("all");
   const [majorFilter, setMajorFilter] = useState("all");
 
@@ -319,10 +327,12 @@ export function RegistrationManager({ initialData, initialPrograms }: Props) {
             Kelola dan verifikasi data pendaftaran peserta didik baru.
           </p>
         </div>
+        {canManage && (
         <Button variant="outline" onClick={handleExport}>
           <FileDown className="mr-2 h-4 w-4" />
           Export CSV
         </Button>
+        )}
       </div>
 
       {/* ─── Toolbar / Filters ───────────────────────── */}
@@ -511,7 +521,7 @@ export function RegistrationManager({ initialData, initialPrograms }: Props) {
                     {detail.majorName && ` — ${detail.majorName}`}
                   </span>
                 </div>
-                <Button size="sm" onClick={openStatusDialog}>
+                <Button size="sm" onClick={openStatusDialog} disabled={!canManage}>
                   Ubah Status
                 </Button>
               </div>

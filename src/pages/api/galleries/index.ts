@@ -8,7 +8,10 @@ export const GET: APIRoute = async () => {
     const all = await db.select().from(galleries).orderBy(asc(galleries.sortOrder));
     return new Response(JSON.stringify(all), {
       status: 200,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "private, max-age=60, stale-while-revalidate=300",
+      },
     });
   } catch (error) {
     console.error(error);

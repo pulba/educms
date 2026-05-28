@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { db } from "@/db";
-import { users, activityLogs } from "@/db/schema";
+import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
 // ─── Admin-Only Guard ─────────────────────────────────────────────
@@ -77,8 +77,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     // Validate role
-    const validRoles = ["admin", "editor", "operator"];
-    const assignedRole = validRoles.includes(role) ? role : "operator";
+    const validRoles = ["admin", "editor", "author", "viewer"];
+    const assignedRole = validRoles.includes(role) ? role : "author";
 
     // Duplicate check
     const existing = await db.query.users.findFirst({
@@ -110,15 +110,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     });
 
     // Activity log
-    await db.insert(activityLogs).values({
-      userId: locals.user.id,
-      userName: locals.user.name || "Admin",
-      userAvatar: null,
-      action: `mendaftarkan akun baru "${normalizedEmail}" dengan role ${assignedRole}`,
-      moduleName: "Pengguna",
-      status: "Berhasil",
-      createdAt: now,
-    }).catch(err => console.error("Activity log failed:", err));
+    /* activity log removed */
 
     // Return created user
     const created = await db.query.users.findFirst({

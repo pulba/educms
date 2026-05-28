@@ -15,6 +15,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { MediaPickerDialog } from "./MediaPickerDialog";
 import { cn } from "@/lib/utils";
 import { getOptimizedMediaUrl } from "@/lib/cloudinary";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // --- Types ---
 interface Banner {
@@ -32,7 +33,7 @@ const emptyBannerForm = { title: "", subtitle: "", description: "", imageUrl: ""
 const emptyGalleryForm = { imageUrl: "", altText: "", category: "Umum", span: "small", isFeatured: false, sortOrder: 0 };
 
 // --- Sortable Banner Card ---
-function SortableBannerCard({ banner, onEdit, onDelete, onToggle }: { banner: Banner; onEdit: (b: Banner) => void; onDelete: (id: number) => void; onToggle: (id: number, s: boolean) => void }) {
+function SortableBannerCard({ banner, onEdit, onDelete, onToggle, canEdit }: { banner: Banner; onEdit: (b: Banner) => void; onDelete: (id: number) => void; onToggle: (id: number, s: boolean) => void; canEdit: boolean }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: banner.id });
   const style = { transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 50 : undefined, opacity: isDragging ? 0.5 : 1 };
 
@@ -73,6 +74,7 @@ function SortableBannerCard({ banner, onEdit, onDelete, onToggle }: { banner: Ba
         </div>
 
         {/* Action Area */}
+        {canEdit && (
         <div className="flex flex-wrap items-center justify-start sm:justify-between md:flex-col md:justify-center gap-4 pt-4 md:pt-0 border-t md:border-t-0 md:border-l border-slate-100 md:pl-6 min-w-0 w-full md:w-auto">
           <div className="flex items-center gap-1 shrink-0">
             <button 
@@ -99,13 +101,14 @@ function SortableBannerCard({ banner, onEdit, onDelete, onToggle }: { banner: Ba
              />
           </div>
         </div>
+        )}
       </div>
     </div>
   );
 }
 
 // --- Sortable Gallery Card ---
-function SortableGalleryCard({ item, onDelete, onToggleFeatured }: { item: GalleryItem; onDelete: (id: number) => void; onToggleFeatured: (id: number, f: boolean) => void }) {
+function SortableGalleryCard({ item, onDelete, onToggleFeatured, canEdit }: { item: GalleryItem; onDelete: (id: number) => void; onToggleFeatured: (id: number, f: boolean) => void; canEdit: boolean }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
   const style = { transform: CSS.Transform.toString(transform), transition, zIndex: isDragging ? 50 : undefined, opacity: isDragging ? 0.5 : 1 };
 
@@ -114,6 +117,7 @@ function SortableGalleryCard({ item, onDelete, onToggleFeatured }: { item: Galle
       <img src={getOptimizedMediaUrl(item.imageUrl, 400)} alt={item.altText} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
       
       {/* Overlay */}
+      {canEdit && (
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 sm:group-hover:opacity-100 transition-opacity flex flex-col items-center justify-end pb-4 gap-2 px-2">
         <div className="flex gap-2 min-w-0 max-w-full flex-wrap justify-center">
           <button 
@@ -139,6 +143,7 @@ function SortableGalleryCard({ item, onDelete, onToggleFeatured }: { item: Galle
           {item.category}
         </span>
       </div>
+      )}
 
       {/* Featured Badge */}
       {item.isFeatured && (
@@ -158,7 +163,8 @@ function SortableGalleryCard({ item, onDelete, onToggleFeatured }: { item: Galle
 }
 
 // --- Main Component ---
-export function BannerManager() {
+export function BannerManager({ userRole = "viewer" }: { userRole?: string }) {
+  const canEdit = userRole === "admin" || userRole === "editor";
   const [banners, setBanners] = useState<Banner[]>([]);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -278,21 +284,35 @@ export function BannerManager() {
               <GripVertical size={14} className="shrink-0" /> 
               <span className="truncate">Seret kartu untuk mengatur ulang urutan banner.</span>
             </p>
+            {canEdit && (
             <Button 
               onClick={openAddBanner} 
               className="w-full sm:w-auto bg-blue-900 hover:bg-blue-800 rounded-xl px-6 h-12 font-bold gap-2 shadow-lg shadow-blue-900/10 transition-all active:scale-95 shrink-0"
             >
               <Plus size={18} /> Tambah Banner
             </Button>
+            )}
           </div>
           {isLoading ? (
-            <div className="flex justify-center h-32"><Loader2 className="h-8 w-8 animate-spin text-blue-900" /></div>
+            <div className="space-y-3 animate-in fade-in duration-500">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="bg-white rounded-2xl border border-slate-200 shadow-sm flex overflow-hidden">
+                  <Skeleton className="w-12 h-auto" />
+                  <Skeleton className="w-48 h-32" />
+                  <div className="flex-1 p-6 space-y-3">
+                    <Skeleton className="h-4 w-16 rounded-full" />
+                    <Skeleton className="h-6 w-64" />
+                    <Skeleton className="h-3 w-40" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : banners.length === 0 ? (
             <div className="border-2 border-dashed rounded-xl p-12 text-center text-slate-400"><ImageIcon className="mx-auto h-8 w-8 opacity-20 mb-4" /><p className="font-medium text-slate-900">Belum ada banner</p></div>
           ) : (
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleBannerDragEnd}>
               <SortableContext items={banners.map(b => b.id)} strategy={verticalListSortingStrategy}>
-                <div className="space-y-3">{banners.map(b => <SortableBannerCard key={b.id} banner={b} onEdit={openEditBanner} onDelete={id => setDeleteId(id)} onToggle={toggleBanner} />)}</div>
+                <div className="space-y-3">{banners.map(b => <SortableBannerCard key={b.id} banner={b} onEdit={openEditBanner} onDelete={id => setDeleteId(id)} onToggle={toggleBanner} canEdit={canEdit} />)}</div>
               </SortableContext>
             </DndContext>
           )}
@@ -302,21 +322,27 @@ export function BannerManager() {
         <TabsContent value="gallery" className="outline-none space-y-4 w-full max-w-full min-w-0">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 w-full max-w-full min-w-0">
             <p className="text-fluid-xs text-slate-400 truncate">{gallery.length} foto dalam galeri sekolah</p>
+            {canEdit && (
             <Button 
               onClick={openAddGallery} 
               className="w-full sm:w-auto bg-blue-900 hover:bg-blue-800 rounded-xl px-6 h-12 font-bold gap-2 shadow-lg shadow-blue-900/10 transition-all active:scale-95 shrink-0"
             >
               <Plus size={18} /> Tambah Foto Galeri
             </Button>
+            )}
           </div>
           {galleryLoading ? (
-            <div className="flex justify-center h-32"><Loader2 className="h-8 w-8 animate-spin text-blue-900" /></div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 animate-in fade-in duration-500">
+              {Array.from({ length: 10 }).map((_, i) => (
+                <Skeleton key={i} className="aspect-square rounded-xl" />
+              ))}
+            </div>
           ) : gallery.length === 0 ? (
             <div className="border-2 border-dashed rounded-xl p-12 text-center text-slate-400"><ImageIcon className="mx-auto h-12 w-12 opacity-20 mb-4" /><p className="font-medium text-slate-900">Belum ada foto</p><p className="text-sm">Tambahkan foto aktivitas sekolah untuk ditampilkan di halaman Galeri.</p></div>
           ) : (
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleGalleryDragEnd}>
               <SortableContext items={gallery.map(g => g.id)} strategy={verticalListSortingStrategy}>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">{gallery.map(g => <SortableGalleryCard key={g.id} item={g} onDelete={id => setGalleryDeleteId(id)} onToggleFeatured={toggleFeatured} />)}</div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">{gallery.map(g => <SortableGalleryCard key={g.id} item={g} onDelete={id => setGalleryDeleteId(id)} onToggleFeatured={toggleFeatured} canEdit={canEdit} />)}</div>
               </SortableContext>
             </DndContext>
           )}

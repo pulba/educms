@@ -36,6 +36,8 @@ import {
   Search,
 } from "lucide-react";
 import { toast } from "sonner";
+import { MediaPickerDialog } from "./MediaPickerDialog";
+import { TableSkeleton } from "./AdminSkeletons";
 
 interface OsisMember {
   id: number;
@@ -52,7 +54,8 @@ const emptyForm: Omit<OsisMember, "id"> = {
   description: "",
 };
 
-export function OsisManager() {
+export function OsisManager({ userRole = "viewer" }: { userRole?: string }) {
+  const canEdit = userRole === "admin" || userRole === "editor";
   const [osisList, setOsisList] = useState<OsisMember[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -62,7 +65,7 @@ export function OsisManager() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [isSaving, setIsSaving] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
 
   // Delete states
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -154,25 +157,6 @@ export function OsisManager() {
     }
   };
 
-  const handlePhotoUpload = async (file: File) => {
-    setIsUploading(true);
-    const formData = new FormData();
-    formData.append("file", file);
-    try {
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      if (!res.ok) throw new Error("Upload gagal");
-      const data = await res.json();
-      setForm((prev) => ({ ...prev, photo: data.url }));
-      toast.success("Foto berhasil diupload");
-    } catch {
-      toast.error("Gagal upload foto");
-    } finally {
-      setIsUploading(false);
-    }
-  };
 
   // Filter staff by search
   const filteredOsis = osisList.filter(
@@ -193,10 +177,12 @@ export function OsisManager() {
             Kelola data anggota kepengurusan OSIS sekolah.
           </p>
         </div>
+        {canEdit && (
         <Button onClick={openAddForm}>
           <UserPlus className="mr-2 h-4 w-4" />
           Tambah Pengurus
         </Button>
+        )}
       </div>
 
       {/* Search */}
@@ -223,11 +209,14 @@ export function OsisManager() {
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center">
-                  <Loader2 className="h-5 w-5 animate-spin mx-auto" />
-                </TableCell>
-              </TableRow>
+              Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell><div className="w-10 h-10 rounded-full bg-slate-200 animate-pulse" /></TableCell>
+                  <TableCell><div className="space-y-2"><div className="h-4 w-28 bg-slate-200 rounded animate-pulse" /><div className="h-3 w-20 bg-slate-100 rounded animate-pulse" /></div></TableCell>
+                  <TableCell><div className="h-4 w-24 bg-slate-200 rounded animate-pulse" /></TableCell>
+                  <TableCell><div className="h-8 w-8 bg-slate-200 rounded animate-pulse" /></TableCell>
+                </TableRow>
+              ))
             ) : filteredOsis.length === 0 ? (
               <TableRow>
                 <TableCell
@@ -258,12 +247,16 @@ export function OsisManager() {
                     </div>
                   </TableCell>
                   <TableCell>
+                    {canEdit ? (
                     <button
                       className="text-left hover:underline underline-offset-4 text-green-700 font-medium"
                       onClick={() => openEditForm(member)}
                     >
                       {member.name}
                     </button>
+                    ) : (
+                    <span className="font-medium">{member.name}</span>
+                    )}
                     {member.description && (
                       <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
                         {member.description}
@@ -274,6 +267,7 @@ export function OsisManager() {
                     {member.position || "—"}
                   </TableCell>
                   <TableCell>
+                    {canEdit && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -294,6 +288,7 @@ export function OsisManager() {
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
+                    )}
                   </TableCell>
                 </TableRow>
               ))
@@ -338,28 +333,11 @@ export function OsisManager() {
                       type="button"
                       variant="outline"
                       size="sm"
-                      asChild
-                      disabled={isUploading}
+                      onClick={() => setMediaPickerOpen(true)}
                     >
-                      <span>
-                        {isUploading ? (
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        ) : (
-                          <ImageIcon className="mr-2 h-4 w-4" />
-                        )}
-                        {isUploading ? "Uploading..." : "Upload Foto"}
-                      </span>
+                      <ImageIcon className="mr-2 h-4 w-4" />
+                      Pilih dari Media Library
                     </Button>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handlePhotoUpload(file);
-                        e.target.value = "";
-                      }}
-                    />
                   </label>
                   {form.photo && (
                     <Button
@@ -462,6 +440,13 @@ export function OsisManager() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <MediaPickerDialog
+        open={mediaPickerOpen}
+        onOpenChange={setMediaPickerOpen}
+        onSelect={(url) => setForm((prev) => ({ ...prev, photo: url }))}
+        title="Pilih Foto Pengurus"
+      />
     </div>
   );
 }

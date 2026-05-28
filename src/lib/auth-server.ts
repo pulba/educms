@@ -1,143 +1,68 @@
 import * as jose from "jose";
 
 // ─── Constants ────────────────────────────────────────────────────
-const FIREBASE_PROJECT_ID = import.meta.env.PUBLIC_FIREBASE_PROJECT_ID;
 const SESSION_SECRET_RAW = import.meta.env.SESSION_SECRET || "";
 const SESSION_ISSUER = "educms";
 const SESSION_AUDIENCE = "educms-admin";
 
-// ─── Google x509 Cert Cache (edge-compatible) ───────────────────
-// Google does NOT serve a standard JWKS endpoint for Firebase
-// securetoken service account. They only provide x509 certs at:
-const GOOGLE_CERTS_URL =
-  "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+// Firebase ID Token verification constants
+const FIREBASE_JWKS_URL = "https://www.googleapis.com/service_account/v1/jwk/securetoken@system.gserviceaccount.com";
+const FIREBASE_TOKEN_ISSUER_PREFIX = "https://securetoken.google.com/";
 
-// In-memory cert cache with TTL
-let cachedCerts: Record<string, string> | null = null;
-let cacheExpiry = 0;
+// Lazy-loaded JWKS (cached automatically by jose)
+let _jwks: ReturnType<typeof jose.createRemoteJWKSet> | null = null;
+function getFirebaseJWKS() {
+  if (!_jwks) {
+    _jwks = jose.createRemoteJWKSet(new URL(FIREBASE_JWKS_URL));
+  }
+  return _jwks;
+}
 
 /**
- * Fetches and caches Google's x509 public certs for Firebase ID token
- * verification. Respects Cache-Control max-age for TTL.
- * Edge-compatible: uses only fetch() — no Node.js APIs.
+ * Verifies a Firebase ID Token (RS256, Google JWKS).
+ * Works on edge runtimes — uses jose + fetch-based JWKS.
+ *
+ * @returns Decoded JWT payload (sub = Firebase UID)
+ * @throws Error if verification fails
  */
-async function getGoogleCerts(): Promise<Record<string, string>> {
-  const now = Date.now();
-  if (cachedCerts && now < cacheExpiry) {
-    return cachedCerts;
-  }
+export async function verifyFirebaseIdToken(
+  idToken: string
+): Promise<jose.JWTPayload & { email?: string; name?: string; picture?: string }> {
+  const projectId = import.meta.env.PUBLIC_FIREBASE_PROJECT_ID;
+  if (!projectId) throw new Error("PUBLIC_FIREBASE_PROJECT_ID is not set");
 
-  const response = await fetch(GOOGLE_CERTS_URL);
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch Google certs: HTTP ${response.status}`
-    );
-  }
+  const jwks = getFirebaseJWKS();
+  const { payload } = await jose.jwtVerify(idToken, jwks, {
+    issuer: `${FIREBASE_TOKEN_ISSUER_PREFIX}${projectId}`,
+    audience: projectId,
+  });
 
-  cachedCerts = (await response.json()) as Record<string, string>;
+  if (!payload.sub) throw new Error("Firebase ID token missing 'sub' claim");
 
-  // Parse Cache-Control max-age for TTL (typically ~6 hours)
-  const cacheControl = response.headers.get("cache-control") || "";
-  const maxAgeMatch = cacheControl.match(/max-age=(\d+)/);
-  const maxAge = maxAgeMatch ? parseInt(maxAgeMatch[1], 10) : 3600;
-  cacheExpiry = now + maxAge * 1000;
-
-  return cachedCerts;
+  return payload as jose.JWTPayload & { email?: string; name?: string; picture?: string };
 }
 
 // Session signing key — encoded once, reused forever.
 const SESSION_KEY = new TextEncoder().encode(SESSION_SECRET_RAW);
 
-// Cookie name — __Host- prefix enforces Secure + Path=/ at browser level.
-// In dev (HTTP), __Host- cookies are rejected, so we fall back.
-const IS_PROD = import.meta.env.PROD;
-export const SESSION_COOKIE_NAME = IS_PROD
-  ? "__Host-educms_session"
-  : "educms_session";
+// Cookie name — consistent across dev/prod to avoid issues with
+// wrangler pages dev (which builds in PROD mode but serves via HTTP)
+export const SESSION_COOKIE_NAME = "educms_session";
 
 // ─── Types ────────────────────────────────────────────────────────
-export interface FirebaseIdTokenPayload {
-  sub: string; // Firebase UID
-  email: string;
-  name?: string;
-  picture?: string;
-}
-
 export interface SessionPayload {
-  userId: string;       // Internal stable primary key (users.id)
+  uid: string;        // Firebase UID
   email: string;
-  uid: string | null;   // Firebase UID (null for pre-registered accounts)
+  name: string;
+  photoUrl: string | null;
   role: string;
-  sv: number;           // sessionVersion for revocation control
+  sv: number;         // session version for revocation
 }
 
-// ─── 1. Verify Firebase ID Token ─────────────────────────────────
-/**
- * Verifies a Firebase ID Token using Google's public x509 certs.
- * Performs strict assertions beyond signature verification:
- *  - email_verified === true
- *  - firebase.sign_in_provider === "google.com"
- *  - sub must exist
- *  - issuer must match Firebase project
- *  - audience must match Firebase project
- *
- * @throws Error if any check fails
- */
-export async function verifyFirebaseIdToken(
-  idToken: string
-): Promise<FirebaseIdTokenPayload> {
-  // Step 1: Decode header to get kid
-  const header = jose.decodeProtectedHeader(idToken);
-  if (!header.kid) {
-    throw new Error("Missing kid in token header");
-  }
-
-  // Step 2: Fetch cert matching the kid
-  const certs = await getGoogleCerts();
-  const cert = certs[header.kid];
-  if (!cert) {
-    throw new Error(`No matching cert for kid: ${header.kid}`);
-  }
-
-  // Step 3: Import x509 cert as CryptoKey (edge-safe via jose)
-  const publicKey = await jose.importX509(cert, "RS256");
-
-  // Step 4: Verify signature + standard claims
-  const { payload } = await jose.jwtVerify(idToken, publicKey, {
-    issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
-    audience: FIREBASE_PROJECT_ID,
-  });
-
-  // Step 5: sub must exist
-  if (!payload.sub) {
-    throw new Error("Missing sub claim in Firebase ID token");
-  }
-
-  // Step 6: Email must be verified by Google
-  if (payload.email_verified !== true) {
-    throw new Error("Email is not verified");
-  }
-
-  // Step 7: Sign-in provider must be Google
-  const firebase = payload.firebase as
-    | { sign_in_provider?: string }
-    | undefined;
-  if (!firebase || firebase.sign_in_provider !== "google.com") {
-    throw new Error("Only Google sign-in provider is allowed");
-  }
-
-  return {
-    sub: payload.sub,
-    email: payload.email as string,
-    name: (payload.name as string) || undefined,
-    picture: (payload.picture as string) || undefined,
-  };
-}
-
-// ─── 2. Sign Custom Session JWT ──────────────────────────────────
+// ─── Sign Custom Session JWT ──────────────────────────────────────
 /**
  * Creates a signed session JWT (HS256) for cookie storage.
- * Contains minimal claims + session version for revocation.
+ * Contains user identity + role from Firebase Custom Claims.
  *
  * @returns Signed JWT string
  */
@@ -145,9 +70,10 @@ export async function signSessionToken(
   payload: SessionPayload
 ): Promise<string> {
   return await new jose.SignJWT({
-    userId: payload.userId,
-    email: payload.email,
     uid: payload.uid,
+    email: payload.email,
+    name: payload.name,
+    photoUrl: payload.photoUrl,
     role: payload.role,
     sv: payload.sv,
   })
@@ -161,7 +87,7 @@ export async function signSessionToken(
     .sign(SESSION_KEY);
 }
 
-// ─── 3. Verify Custom Session JWT ────────────────────────────────
+// ─── Verify Custom Session JWT ────────────────────────────────────
 /**
  * Verifies a session cookie JWT using the symmetric secret.
  * Asserts issuer and audience.

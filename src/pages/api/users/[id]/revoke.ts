@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { db } from "@/db";
-import { users, activityLogs } from "@/db/schema";
+import { users } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 
 // ─── Admin-Only Guard ─────────────────────────────────────────────
@@ -35,7 +35,7 @@ export const POST: APIRoute = async ({ params, locals }) => {
     }
 
     // ─── Self-Protection: can't revoke own session ──────────
-    if (locals.user.id === targetId) {
+    if (locals.user!.id === targetId) {
       return new Response(
         JSON.stringify({ error: "Tidak bisa me-revoke sesi sendiri" }),
         { status: 400, headers: { "Content-Type": "application/json" } }
@@ -50,18 +50,10 @@ export const POST: APIRoute = async ({ params, locals }) => {
       })
       .where(eq(users.id, targetId));
 
-    const now = new Date().toISOString();
+
 
     // Activity log
-    await db.insert(activityLogs).values({
-      userId: locals.user.id,
-      userName: locals.user.name || "Admin",
-      userAvatar: null,
-      action: `me-revoke sesi aktif "${targetUser.email}"`,
-      moduleName: "Pengguna",
-      status: "Berhasil",
-      createdAt: now,
-    }).catch(err => console.error("Activity log failed:", err));
+    /* activity log removed */
 
     // Return updated user
     const updated = await db.query.users.findFirst({

@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { Plus, Bell, Trash2, Pencil, Loader2, Calendar } from "lucide-react";
 import { toast } from "sonner";
+import { CardGridSkeleton } from "./AdminSkeletons";
 
 interface Announcement {
   id: number;
@@ -40,7 +41,8 @@ const emptyForm = {
   expiresAt: "",
 };
 
-export function AnnouncementManager() {
+export function AnnouncementManager({ userRole = "viewer" }: { userRole?: string }) {
+  const canEdit = userRole === "admin" || userRole === "editor";
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -171,16 +173,18 @@ export function AnnouncementManager() {
             Kelola pengumuman penting yang akan tampil di website (contoh: banner atau popup).
           </p>
         </div>
+        {canEdit && (
         <Button onClick={openAddForm}>
           <Plus className="mr-2 h-4 w-4" />
           Buat Pengumuman
         </Button>
+        )}
       </div>
 
       {/* List */}
       {isLoading ? (
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 animate-spin" />
+        <div className="animate-in fade-in duration-500">
+          <CardGridSkeleton count={6} />
         </div>
       ) : announcements.length === 0 ? (
         <div className="border-2 border-dashed rounded-lg p-12 text-center text-muted-foreground">
@@ -217,6 +221,8 @@ export function AnnouncementManager() {
                   </p>
                 </CardContent>
                 <CardFooter className="pt-0 flex justify-between items-center border-t px-6 py-3 bg-muted/20">
+                  {canEdit ? (
+                  <>
                   <div className="flex items-center space-x-2">
                     <Switch
                       id={`status-${item.id}`}
@@ -245,6 +251,10 @@ export function AnnouncementManager() {
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
+                  </>
+                  ) : (
+                  <div className="text-xs text-slate-400">Hanya baca</div>
+                  )}
                 </CardFooter>
               </Card>
             );

@@ -27,7 +27,7 @@ interface UserAccount {
   displayName: string | null;
   photoUrl: string | null;
   role: string | null;
-  isActive: boolean | null;
+  isActive: boolean;
   sessionVersion: number;
   lastLogin: string | null;
   createdAt: string | null;
@@ -38,9 +38,10 @@ const roleBadge = (role: string | null) => {
   const m: Record<string, string> = {
     admin: "bg-blue-50 text-blue-700 ring-blue-200",
     editor: "bg-purple-50 text-purple-700 ring-purple-200",
-    operator: "bg-slate-100 text-slate-600 ring-slate-200",
+    author: "bg-amber-50 text-amber-700 ring-amber-200",
+    viewer: "bg-slate-100 text-slate-500 ring-slate-200",
   };
-  return m[role || "operator"] || m.operator;
+  return m[role || "viewer"] || m.viewer;
 };
 
 const formatDate = (d: string | null) => {
@@ -82,19 +83,8 @@ const UserRow = memo(function UserRow({
         </div>
       </TableCell>
       <TableCell className="px-4 py-4">
-        {u.uid ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-50 text-green-700 ring-1 ring-green-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>Google Connected
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 ring-1 ring-amber-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Belum Login
-          </span>
-        )}
-      </TableCell>
-      <TableCell className="px-4 py-4">
         <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ring-1 ${roleBadge(u.role)}`}>
-          {u.role || "operator"}
+          {u.role || "viewer"}
         </span>
       </TableCell>
       <TableCell className="px-4 py-4">
@@ -143,12 +133,12 @@ const UserRow = memo(function UserRow({
 });
 
 interface Props {
-  currentUserId: string;
+  currentUserUid: string;
   ownerEmail: string;
   initialUsers?: UserAccount[];
 }
 
-export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) {
+export function UserManager({ currentUserUid, ownerEmail, initialUsers }: Props) {
   const [userList, setUserList] = useState<UserAccount[]>(initialUsers || []);
   const [isLoading, setIsLoading] = useState(!initialUsers);
   const [search, setSearch] = useState("");
@@ -166,12 +156,12 @@ export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) 
   const [addOpen, setAddOpen] = useState(false);
   const [addDisplayName, setAddDisplayName] = useState("");
   const [addEmail, setAddEmail] = useState("");
-  const [addRole, setAddRole] = useState("operator");
+  const [addRole, setAddRole] = useState("author");
   const [isSaving, setIsSaving] = useState(false);
 
   // Role change modal
   const [roleTarget, setRoleTarget] = useState<UserAccount | null>(null);
-  const [newRole, setNewRole] = useState("operator");
+  const [newRole, setNewRole] = useState("author");
 
   // Confirm modal
   const [confirmAction, setConfirmAction] = useState<{ user: UserAccount; type: "suspend" | "reactivate" | "revoke" } | null>(null);
@@ -199,7 +189,7 @@ export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) 
   const stats = useMemo(() => ({
     total: userList.length,
     admin: userList.filter(u => u.role === "admin").length,
-    editorOp: userList.filter(u => u.role === "editor" || u.role === "operator").length,
+    editorAuthor: userList.filter(u => u.role === "editor" || u.role === "author").length,
     suspended: userList.filter(u => !u.isActive).length,
   }), [userList]);
 
@@ -213,11 +203,11 @@ export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) 
   }), [userList, debouncedSearch, roleFilter, statusFilter]);
 
   // Guards (memoized)
-  const isSelf = useCallback((u: UserAccount) => u.id === currentUserId, [currentUserId]);
+  const isSelf = useCallback((u: UserAccount) => (u.uid || u.id) === currentUserUid, [currentUserUid]);
   const isOwner = useCallback((u: UserAccount) => u.email.toLowerCase() === (ownerEmail || "").toLowerCase(), [ownerEmail]);
 
   // Row action callbacks (stable references for React.memo)
-  const handleRowRoleChange = useCallback((u: UserAccount) => { setRoleTarget(u); setNewRole(u.role || "operator"); }, []);
+  const handleRowRoleChange = useCallback((u: UserAccount) => { setRoleTarget(u); setNewRole(u.role || "author"); }, []);
   const handleRowRevoke = useCallback((u: UserAccount) => setConfirmAction({ user: u, type: "revoke" }), []);
   const handleRowSuspend = useCallback((u: UserAccount) => setConfirmAction({ user: u, type: "suspend" }), []);
   const handleRowReactivate = useCallback((u: UserAccount) => setConfirmAction({ user: u, type: "reactivate" }), []);
@@ -235,7 +225,7 @@ export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) 
       const data = await res.json();
       if (!res.ok) { toast.error(data.error || "Gagal"); return; }
       toast.success("Akun berhasil didaftarkan");
-      setAddOpen(false); setAddDisplayName(""); setAddEmail(""); setAddRole("operator");
+      setAddOpen(false); setAddDisplayName(""); setAddEmail(""); setAddRole("author");
       fetchUsers();
     } catch { toast.error("Gagal mendaftarkan akun"); }
     finally { setIsSaving(false); }
@@ -245,7 +235,7 @@ export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) 
     if (!roleTarget) return;
     setIsActing(true);
     try {
-      const res = await fetch(`/api/users/${roleTarget.id}`, {
+      const res = await fetch(`/api/users/${roleTarget.uid || roleTarget.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "updateRole", role: newRole }),
@@ -265,9 +255,9 @@ export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) 
     try {
       let res: Response;
       if (type === "revoke") {
-        res = await fetch(`/api/users/${user.id}/revoke`, { method: "POST" });
+        res = await fetch(`/api/users/${user.uid || user.id}/revoke`, { method: "POST" });
       } else {
-        res = await fetch(`/api/users/${user.id}`, {
+        res = await fetch(`/api/users/${user.uid || user.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: type }),
@@ -291,7 +281,7 @@ export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-1">
           <h2 className="text-3xl font-bold tracking-tight text-slate-900">Pengguna & Akses</h2>
-          <p className="text-slate-500 font-medium">Kelola akun admin, editor, dan operator CMS sekolah Anda.</p>
+          <p className="text-slate-500 font-medium">Kelola akun admin, editor, dan author CMS sekolah Anda.</p>
         </div>
         <Button onClick={() => setAddOpen(true)} className="bg-blue-700 hover:bg-blue-800 shadow-md h-11 px-6 rounded-xl gap-2 font-semibold">
           <UserPlus className="h-5 w-5" /> Daftarkan Akun
@@ -303,7 +293,7 @@ export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) 
         {[
           { label: "Total Akun", value: stats.total, icon: Users, color: "bg-blue-50 text-blue-700" },
           { label: "Administrator", value: stats.admin, icon: ShieldCheck, color: "bg-emerald-50 text-emerald-600" },
-          { label: "Editor & Operator", value: stats.editorOp, icon: Shield, color: "bg-purple-50 text-purple-600" },
+          { label: "Editor & Author", value: stats.editorAuthor, icon: Shield, color: "bg-purple-50 text-purple-600" },
           { label: "Suspended", value: stats.suspended, icon: ShieldAlert, color: "bg-red-50 text-red-600" },
         ].map(s => (
           <div key={s.label} className="bg-white p-5 lg:p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
@@ -334,7 +324,8 @@ export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) 
                 <SelectItem value="all">Semua Role</SelectItem>
                 <SelectItem value="admin">Admin</SelectItem>
                 <SelectItem value="editor">Editor</SelectItem>
-                <SelectItem value="operator">Operator</SelectItem>
+                <SelectItem value="author">Author</SelectItem>
+                <SelectItem value="viewer">Viewer</SelectItem>
               </SelectContent>
             </Select>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -352,12 +343,11 @@ export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) 
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto">
-          <Table>
+        <div className="w-full overflow-x-auto">
+          <Table style={{ minWidth: "750px" }}>
             <TableHeader>
               <TableRow className="bg-slate-50/50 hover:bg-slate-50/50">
                 <TableHead className="px-6 py-4 font-bold text-[10px] uppercase tracking-widest text-slate-400">Pengguna</TableHead>
-                <TableHead className="px-4 py-4 font-bold text-[10px] uppercase tracking-widest text-slate-400">Identitas</TableHead>
                 <TableHead className="px-4 py-4 font-bold text-[10px] uppercase tracking-widest text-slate-400">Role</TableHead>
                 <TableHead className="px-4 py-4 font-bold text-[10px] uppercase tracking-widest text-slate-400">Status</TableHead>
                 <TableHead className="px-4 py-4 font-bold text-[10px] uppercase tracking-widest text-slate-400">Login Terakhir</TableHead>
@@ -368,10 +358,10 @@ export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) 
               {isLoading ? (
                 <TableRow><TableCell colSpan={6} className="h-32 text-center"><Loader2 className="h-6 w-6 animate-spin mx-auto text-blue-600" /></TableCell></TableRow>
               ) : filtered.length === 0 ? (
-                <TableRow><TableCell colSpan={6} className="h-32 text-center text-slate-400 font-medium">{search ? "Tidak ditemukan." : "Belum ada pengguna."}</TableCell></TableRow>
+                <TableRow><TableCell colSpan={5} className="h-32 text-center text-slate-400 font-medium">{search ? "Tidak ditemukan." : "Belum ada pengguna."}</TableCell></TableRow>
               ) : filtered.map(u => (
                 <UserRow
-                  key={u.id}
+                  key={u.uid || u.id}
                   u={u}
                   isSelfUser={isSelf(u)}
                   isOwnerUser={isOwner(u)}
@@ -413,7 +403,8 @@ export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) 
                 <SelectContent>
                   <SelectItem value="admin">Admin</SelectItem>
                   <SelectItem value="editor">Editor</SelectItem>
-                  <SelectItem value="operator">Operator</SelectItem>
+                  <SelectItem value="author">Author</SelectItem>
+                  <SelectItem value="viewer">Viewer</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -442,7 +433,8 @@ export function UserManager({ currentUserId, ownerEmail, initialUsers }: Props) 
               <SelectContent>
                 <SelectItem value="admin">Admin</SelectItem>
                 <SelectItem value="editor">Editor</SelectItem>
-                <SelectItem value="operator">Operator</SelectItem>
+                <SelectItem value="author">Author</SelectItem>
+                <SelectItem value="viewer">Viewer</SelectItem>
               </SelectContent>
             </Select>
           </div>

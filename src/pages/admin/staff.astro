@@ -1,8 +1,9 @@
 ---
 import AdminLayout from "@/layouts/AdminLayout.astro";
 import { StaffManager } from "@/components/admin/StaffManager";
+const userRole = Astro.locals.user?.role || "viewer";
 ---
 
 <AdminLayout title="Guru & Staff">
-  <StaffManager client:load />
+  <StaffManager client:idle userRole={userRole} />
 </AdminLayout>

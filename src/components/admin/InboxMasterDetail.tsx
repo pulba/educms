@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { InboxSkeleton } from "./AdminSkeletons";
 
 interface InboxMessage {
   id: number;
@@ -43,7 +44,8 @@ interface InboxMessage {
   createdAt: string;
 }
 
-export function InboxMasterDetail() {
+export function InboxMasterDetail({ userRole = "viewer" }: { userRole?: string }) {
+  const canManage = userRole === "admin" || userRole === "editor";
   const [messages, setMessages] = useState<InboxMessage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -177,6 +179,10 @@ export function InboxMasterDetail() {
     return date.toLocaleDateString("id-ID", { month: "short", day: "numeric" });
   };
 
+  if (isLoading) {
+    return <div className="animate-in fade-in duration-500"><InboxSkeleton /></div>;
+  }
+
   return (
     <div className="flex flex-col h-[calc(100vh-140px)] bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
       
@@ -217,12 +223,7 @@ export function InboxMasterDetail() {
           selectedMsg ? "hidden md:flex" : "flex"
         )}>
           <div className="overflow-y-auto flex-1 divide-y divide-slate-100">
-            {isLoading ? (
-              <div className="flex flex-col items-center justify-center p-12 gap-3">
-                <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-                <p className="text-xs text-slate-400 font-medium">Memuat pesan...</p>
-              </div>
-            ) : filteredMessages.length === 0 ? (
+            {filteredMessages.length === 0 ? (
               <div className="p-12 text-center">
                 <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Mail className="h-8 w-8 text-slate-300" />
@@ -291,6 +292,7 @@ export function InboxMasterDetail() {
                   >
                     <ArrowLeft className="h-4 w-4" />
                   </Button>
+                  {canManage && (
                   <div className="flex gap-1">
                     <Button
                       variant="outline"
@@ -321,6 +323,7 @@ export function InboxMasterDetail() {
                       Hapus
                     </Button>
                   </div>
+                  )}
                 </div>
               </div>
 

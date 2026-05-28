@@ -1,22 +1,31 @@
 import type { APIRoute } from "astro";
 import { db } from "@/db";
-import { posts, users, activityLogs } from "@/db/schema";
-import { eq, like, and, desc, sql } from "drizzle-orm";
+import { posts, users } from "@/db/schema";
+import { eq, like, and, desc, sql, isNull, isNotNull } from "drizzle-orm";
 
 export const GET: APIRoute = async ({ url }) => {
   try {
     const search = url.searchParams.get("search") || "";
     const status = url.searchParams.get("status") || "";
+    const trash = url.searchParams.get("trash") === "true";
     const page = parseInt(url.searchParams.get("page") || "1");
     const limit = parseInt(url.searchParams.get("limit") || "20");
     const offset = (page - 1) * limit;
 
     // Build conditions
     const conditions = [];
+
+    // Trash filter: show deleted or non-deleted
+    if (trash) {
+      conditions.push(isNotNull(posts.deletedAt));
+    } else {
+      conditions.push(isNull(posts.deletedAt));
+    }
+
     if (search) {
       conditions.push(like(posts.title, `%${search}%`));
     }
-    if (status) {
+    if (status && !trash) {
       conditions.push(eq(posts.status, status as "draft" | "published" | "archived"));
     }
 
@@ -34,6 +43,8 @@ export const GET: APIRoute = async ({ url }) => {
         tags: posts.tags,
         createdAt: posts.createdAt,
         updatedAt: posts.updatedAt,
+        deletedAt: posts.deletedAt,
+        publishedAt: posts.publishedAt,
         authorName: users.displayName,
       })
       .from(posts)
@@ -51,6 +62,14 @@ export const GET: APIRoute = async ({ url }) => {
 
     const total = countResult[0]?.count || 0;
 
+    // Get trash count (for badge)
+    const trashCountResult = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(posts)
+      .where(isNotNull(posts.deletedAt));
+
+    const trashCount = trashCountResult[0]?.count || 0;
+
     return new Response(
       JSON.stringify({
         data: allPosts,
@@ -60,6 +79,7 @@ export const GET: APIRoute = async ({ url }) => {
           total,
           totalPages: Math.ceil(total / limit),
         },
+        trashCount,
       }),
       {
         status: 200,
@@ -93,6 +113,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
     const now = new Date().toISOString();
     const authorId = locals.user?.id || null;
+    const finalStatus = postStatus || "draft";
 
     const result = await db
       .insert(posts)
@@ -101,7 +122,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         slug,
         content: content || null,
         excerpt: excerpt || null,
-        status: postStatus || "draft",
+        status: finalStatus,
         authorId,
         featuredImage: featuredImage || null,
         tags: tags || null,
@@ -109,21 +130,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
         metaKeywords: metaKeywords || null,
         createdAt: now,
         updatedAt: now,
+        publishedAt: finalStatus === "published" ? now : null,
       })
       .returning();
-
-    const authorName = locals.user?.name || "Admin";
-    const authorAvatar = null;
-
-    await db.insert(activityLogs).values({
-      userId: authorId,
-      userName: authorName,
-      userAvatar: authorAvatar,
-      action: `membuat berita "${title}"`,
-      moduleName: "Berita",
-      status: "Berhasil",
-      createdAt: now,
-    }).catch(err => console.error("Activity log failed:", err));
 
     return new Response(JSON.stringify(result[0]), {
       status: 201,

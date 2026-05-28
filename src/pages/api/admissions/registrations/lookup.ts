@@ -71,7 +71,7 @@ export const GET: APIRoute = async ({ url }) => {
         registrationNumber: reg.registrationNumber,
         fullName: reg.fullName,
         status: reg.status,
-        statusLabel: statusLabels[reg.status] || reg.status,
+        statusLabel: statusLabels[reg.status ?? ""] || reg.status,
         adminNote: reg.adminNote,
         program: reg.programTitle,
         major: reg.majorName,

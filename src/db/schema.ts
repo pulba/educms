@@ -7,7 +7,7 @@ export const users = sqliteTable('users', {
   email: text('email').notNull().unique(),
   displayName: text('display_name'),
   photoUrl: text('photo_url'),
-  role: text('role', { enum: ['admin', 'editor', 'operator'] }).default('operator'),
+  role: text('role', { enum: ['admin', 'editor', 'author', 'viewer'] }).default('author'),
   isActive: integer('is_active', { mode: 'boolean' }).default(true),
   sessionVersion: integer('session_version').default(1).notNull(),
   lastLogin: text('last_login'),
@@ -29,7 +29,7 @@ export const posts = sqliteTable('posts', {
   content: text('content'),
   excerpt: text('excerpt'),
   status: text('status', { enum: ['draft', 'published', 'archived'] }).default('draft'),
-  authorId: text('author_id').references(() => users.id),
+  authorId: text('author_id'),
   featuredImage: text('featured_image'),
   tags: text('tags'),
   metaDescription: text('meta_description'),
@@ -37,6 +37,8 @@ export const posts = sqliteTable('posts', {
   viewCount: integer('view_count').default(0),
   createdAt: text('created_at'),
   updatedAt: text('updated_at'),
+  deletedAt: text('deleted_at'),
+  publishedAt: text('published_at'),
 });
 
 // Pages
@@ -46,7 +48,7 @@ export const pages = sqliteTable('pages', {
   slug: text('slug').notNull().unique(),
   content: text('content'),
   status: text('status', { enum: ['draft', 'published'] }).default('draft'),
-  authorId: text('author_id').references(() => users.id),
+  authorId: text('author_id'),
   featuredImage: text('featured_image'),
   metaDescription: text('meta_description'),
   metaKeywords: text('meta_keywords'),
@@ -62,7 +64,7 @@ export const media = sqliteTable('media', {
   publicId: text('public_id'),
   type: text('type'),
   size: integer('size'),
-  uploadedBy: text('uploaded_by').references(() => users.id),
+  uploadedBy: text('uploaded_by'),
   createdAt: text('created_at'),
 });
 
@@ -99,7 +101,8 @@ export const schoolProfile = sqliteTable('school_profile', {
   ppdbIsActive: integer('ppdb_is_active', { mode: 'boolean' }).default(false),
   ppdbTitle: text('ppdb_title'),
   ppdbDescription: text('ppdb_description'),
-  
+  terminology: text('terminology'), // stores JSON string
+
   // Visual Skin / Theme Tokens
   // 10 Human Color Controls
   themeColorPrimary: text('theme_color_primary').default('#00288e'), // 1. Warna Utama
@@ -214,18 +217,7 @@ export const schoolStats = sqliteTable('school_stats', {
   sortOrder: integer('sort_order').default(0),
 });
 
-// Activity Logs
-export const activityLogs = sqliteTable('activity_logs', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  userId: text('user_id').references(() => users.id),
-  userName: text('user_name').notNull(),
-  userAvatar: text('user_avatar'),
-  action: text('action').notNull(),
-  moduleName: text('module_name'), // e.g. "Berita", "Galeri", "OSIS"
-  status: text('status', { enum: ['Berhasil', 'Diproses', 'Gagal', 'Info', 'Pending'] }).default('Berhasil'),
-  createdAt: text('created_at').notNull(),
-});
-
+// Activity Logs (Removed)
 // ─── Admissions Module ───────────────────────────────────────────
 
 // Admission Programs (e.g. SPMB 2026/2027, PPDB Gelombang 1)
@@ -323,4 +315,25 @@ export const registrationSequences = sqliteTable('registration_sequences', {
   prefix: text('prefix').notNull().default('REG'),
   year: text('year').notNull(),
   lastNumber: integer('last_number').notNull().default(0),
+});
+
+// Extracurriculars
+export const extracurriculars = sqliteTable('extracurriculars', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  slug: text('slug').notNull().unique(),
+  category: text('category').default('Umum'),
+  shortDescription: text('short_description'),
+  description: text('description'),
+  coachName: text('coach_name'),
+  contactPerson: text('contact_person'),
+  contactWhatsapp: text('contact_whatsapp'),
+  schedule: text('schedule'),
+  imageUrl: text('image_url'),
+  achievementsCount: integer('achievements_count').default(0),
+  achievementsList: text('achievements_list'),
+  isActive: integer('is_active', { mode: 'boolean' }).default(true),
+  sortOrder: integer('sort_order').default(0),
+  createdAt: text('created_at'),
+  updatedAt: text('updated_at'),
 });

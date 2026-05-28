@@ -61,9 +61,11 @@ const emptyForm = {
 
 interface Props {
   initialPrograms?: Program[];
+  userRole?: string;
 }
 
-export function AdmissionMajorManager({ initialPrograms }: Props) {
+export function AdmissionMajorManager({ initialPrograms, userRole = "viewer" }: Props) {
+  const canEdit = userRole === "admin" || userRole === "editor";
   const [programs, setPrograms] = useState<Program[]>(initialPrograms || []);
   const [selectedProgramId, setSelectedProgramId] = useState<string>("");
   const [majors, setMajors] = useState<AdmissionMajor[]>([]);
@@ -222,7 +224,7 @@ export function AdmissionMajorManager({ initialPrograms }: Props) {
             Kelola jurusan/kompetensi keahlian per program penerimaan.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-full">
           <Select value={selectedProgramId} onValueChange={setSelectedProgramId}>
             <SelectTrigger className="w-[260px]">
               <SelectValue placeholder="Pilih Program" />
@@ -235,10 +237,12 @@ export function AdmissionMajorManager({ initialPrograms }: Props) {
               ))}
             </SelectContent>
           </Select>
-          <Button onClick={openAddForm} disabled={!selectedProgramId}>
-            <Plus className="mr-2 h-4 w-4" />
-            Tambah Jurusan
-          </Button>
+          {canEdit && (
+            <Button onClick={openAddForm} disabled={!selectedProgramId}>
+              <Plus className="mr-2 h-4 w-4" />
+              Tambah Jurusan
+            </Button>
+          )}
         </div>
       </div>
 
@@ -315,25 +319,31 @@ export function AdmissionMajorManager({ initialPrograms }: Props) {
                         {m.quota > 0 && <span className="text-muted-foreground text-xs"> / {m.quota}</span>}
                       </TableCell>
                       <TableCell>
-                        <Switch
-                          checked={m.isActive}
-                          onCheckedChange={() => handleToggle(m.id, m.isActive)}
-                        />
+                        {canEdit ? (
+                          <Switch
+                            checked={m.isActive}
+                            onCheckedChange={() => handleToggle(m.id, m.isActive)}
+                          />
+                        ) : (
+                          <Badge variant={m.isActive ? "default" : "secondary"}>{m.isActive ? "Aktif" : "Nonaktif"}</Badge>
+                        )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex gap-1 justify-end">
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditForm(m)}>
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-destructive hover:text-destructive"
-                            onClick={() => setDeleteId(m.id)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                        {canEdit && (
+                          <div className="flex gap-1 justify-end">
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEditForm(m)}>
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-destructive hover:text-destructive"
+                              onClick={() => setDeleteId(m.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        )}
                       </TableCell>
                     </TableRow>
                   );

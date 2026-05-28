@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { db } from "@/db";
-import { users, activityLogs } from "@/db/schema";
+import { users } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 
 const OWNER_EMAIL_KEY = "OWNER_ADMIN_EMAIL";
@@ -41,8 +41,7 @@ export const PATCH: APIRoute = async ({ params, request, locals }) => {
 
     const ownerEmail = (import.meta.env[OWNER_EMAIL_KEY] || "").toLowerCase();
     const isTargetOwner = targetUser.email.toLowerCase() === ownerEmail;
-    const isSelf = locals.user.id === targetId;
-    const now = new Date().toISOString();
+    const isSelf = locals.user!.id === targetId;
 
     // ─── Self-Protection Rules ──────────────────────────────
     if (isSelf && (action === "suspend" || action === "updateRole")) {
@@ -65,13 +64,13 @@ export const PATCH: APIRoute = async ({ params, request, locals }) => {
     }
 
     // ─── Execute Action ─────────────────────────────────────
-    let logAction = "";
+    let logAction: string;
 
     if (action === "updateRole") {
-      const validRoles = ["admin", "editor", "operator"];
+      const validRoles = ["admin", "editor", "author", "viewer"];
       if (!role || !validRoles.includes(role)) {
         return new Response(
-          JSON.stringify({ error: "Role tidak valid. Pilih: admin, editor, atau operator" }),
+          JSON.stringify({ error: "Role tidak valid. Pilih: admin, editor, author, atau viewer" }),
           { status: 400, headers: { "Content-Type": "application/json" } }
         );
       }
@@ -108,15 +107,7 @@ export const PATCH: APIRoute = async ({ params, request, locals }) => {
     }
 
     // Activity log
-    await db.insert(activityLogs).values({
-      userId: locals.user.id,
-      userName: locals.user.name || "Admin",
-      userAvatar: null,
-      action: logAction,
-      moduleName: "Pengguna",
-      status: "Berhasil",
-      createdAt: now,
-    }).catch(err => console.error("Activity log failed:", err));
+    /* activity log removed */
 
     // Return updated user
     const updated = await db.query.users.findFirst({

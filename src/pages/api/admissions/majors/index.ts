@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { db } from "@/db";
-import { admissionMajors, registrations, activityLogs } from "@/db/schema";
+import { admissionMajors, registrations } from "@/db/schema";
 import { eq, and, sql, desc } from "drizzle-orm";
 import { slugify } from "@/lib/slugify";
 
@@ -90,19 +90,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })
       .returning();
 
-    const user = locals.user;
-    await db
-      .insert(activityLogs)
-      .values({
-        userId: user?.id || null,
-        userName: user?.name || "Admin",
-        userAvatar: user?.photoUrl || null,
-        action: `menambah jurusan "${name}" ke program penerimaan`,
-        moduleName: "Penerimaan",
-        status: "Berhasil",
-        createdAt: now,
-      })
-      .catch((err: any) => console.error("Activity log failed:", err));
+    // Activity log removed
 
     return new Response(JSON.stringify(result[0]), {
       status: 201,

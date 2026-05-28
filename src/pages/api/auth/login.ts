@@ -38,7 +38,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       );
     }
 
-    const uid = decoded.sub;
+    const uid = decoded.sub!;
     const email = decoded.email;
     const displayName = decoded.name || null;
     const photoUrl = decoded.picture || null;
@@ -86,7 +86,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         await db.insert(users).values({
           id: uid,
           uid,
-          email,
+          email: email!,
           displayName,
           photoUrl,
           role: "admin",
@@ -127,7 +127,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       // Check for UID collision: ensure no OTHER user already has this uid
       const uidCollision = await db.query.users.findFirst({
         where: and(
-          eq(users.uid, uid),
+          eq(users.uid!, uid),
           ne(users.id, existingUser.id)
         ),
       });
@@ -165,10 +165,11 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     // ─── Step 4: Create custom signed session JWT ─────────────
     const sessionToken = await signSessionToken({
-      userId: existingUser.id,
+      uid: existingUser.uid || uid,
       email: existingUser.email,
-      uid: existingUser.uid || uid, // Use freshly hydrated uid
-      role: existingUser.role || "operator",
+      name: existingUser.displayName || displayName || "Admin",
+      photoUrl: existingUser.photoUrl || photoUrl,
+      role: existingUser.role || "admin",
       sv: existingUser.sessionVersion ?? 1,
     });
 

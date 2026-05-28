@@ -40,7 +40,10 @@ export const GET: APIRoute = async ({ url }) => {
       },
     }), {
       status: 200,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "private, max-age=30, stale-while-revalidate=120",
+      },
     });
   } catch (error) {
     console.error(error);
