@@ -1,0 +1,17 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { MajorManager } from "@/components/admin/MajorManager";
+import { db } from "@/db";
+import { schoolProfile } from "@/db/schema";
+import { getSchoolTerminology } from "@/lib/terminology";
+
+const userRole = Astro.locals.user?.role || "viewer";
+
+const profileResult = await db.select({ terminology: schoolProfile.terminology }).from(schoolProfile).limit(1);
+const term = getSchoolTerminology(profileResult[0]?.terminology ?? null);
+const pageTitle = `Manajemen ${term.dictionary.major?.label ?? "Jurusan"}`;
+---
+
+<AdminLayout title={pageTitle}>
+  <MajorManager client:idle userRole={userRole} />
+</AdminLayout>

@@ -1,0 +1,92 @@
+---
+import { db } from "@/db";
+import { majors, schoolProfile } from "@/db/schema";
+import { eq, desc } from "drizzle-orm";
+import { getSchoolTerminology } from "@/lib/terminology";
+
+// 1. Get profile and check toggle
+const profileResult = await db.select({ 
+  enableMajors: schoolProfile.enableMajors, 
+  terminology: schoolProfile.terminology 
+}).from(schoolProfile).limit(1);
+
+const profile = profileResult[0];
+const enableMajors = profile ? (profile.enableMajors !== false) : true;
+
+// If disabled globally, return 404 redirect
+if (!enableMajors) {
+  return Astro.redirect("/404");
+}
+
+const term = getSchoolTerminology(profile?.terminology ?? null);
+const majorLabel = term.dictionary.major?.label ?? "Jurusan";
+
+// 2. Fetch active majors
+const activeMajors = await db
+  .select()
+  .from(majors)
+  .where(eq(majors.isActive, true))
+  .orderBy(desc(majors.sortOrder), desc(majors.createdAt));
+---
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar {majorLabel} - Sekolah Kami</title>
+  <meta name="description" content={`Daftar program keahlian dan ${majorLabel.toLowerCase()} unggulan di sekolah kami.`}>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900">
+  
+  <!-- Header Minimalis -->
+  <header class="bg-blue-900 text-white py-16 text-center shadow-md">
+    <div class="container mx-auto px-4 max-w-4xl">
+      <h1 class="text-4xl md:text-5xl font-extrabold mb-4">{majorLabel} Akademik</h1>
+      <p class="text-blue-100 text-lg md:text-xl">Kenali program keahlian terbaik untuk meraih masa depan cemerlang.</p>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="container mx-auto px-4 py-12 max-w-6xl min-h-screen">
+    
+    {activeMajors.length === 0 ? (
+      <div class="text-center py-20">
+        <p class="text-slate-500 text-lg">Belum ada data {majorLabel.toLowerCase()} yang aktif.</p>
+      </div>
+    ) : (
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {activeMajors.map((major) => (
+          <a href={`/jurusan/${major.slug}`} class="group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200 overflow-hidden transition-all duration-300 flex flex-col h-full">
+            <div class="aspect-video w-full bg-slate-100 relative overflow-hidden">
+              {major.thumbnail ? (
+                <img src={major.thumbnail} alt={major.name} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              ) : (
+                <div class="w-full h-full flex items-center justify-center bg-blue-50 text-blue-300">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+              )}
+            </div>
+            
+            <div class="p-6 flex flex-col flex-grow">
+              <h2 class="text-2xl font-bold text-slate-800 group-hover:text-blue-700 transition-colors mb-2 line-clamp-1">{major.name}</h2>
+              <p class="text-slate-600 mb-6 line-clamp-3 text-sm flex-grow">
+                {major.excerpt || "Klik detail untuk info lengkap program keahlian ini."}
+              </p>
+              
+              <div class="flex items-center text-sm font-semibold text-blue-600 mt-auto pt-4 border-t border-slate-100">
+                Pelajari Kompetensi
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2 group-hover:translate-x-2 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+  </main>
+</body>
+</html>

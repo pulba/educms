@@ -3,6 +3,12 @@ import { db } from "@/db";
 import { media } from "@/db/schema";
 import { checkMediaOperationRateLimit, getUploadCost } from "@/lib/ratelimit";
 
+// ponytail: extracted from two copy-pasted blocks (upload + rollback)
+async function cloudinarySha1(str: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+}
+
 export const POST: APIRoute = async ({ request, locals }) => {
   let uploadedPublicId: string | null = null;
 
@@ -35,11 +41,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const folder = "school-cms";
     const strToSign = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
 
-    const encoder = new TextEncoder();
-    const data = encoder.encode(strToSign);
-    const hashBuffer = await crypto.subtle.digest('SHA-1', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const signature = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    const signature = await cloudinarySha1(strToSign);
 
     // Upload to Cloudinary via REST API (multipart/form-data)
     const uploadFd = new FormData();
@@ -102,10 +104,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         const timestamp = Math.round(new Date().getTime() / 1000).toString();
         const strToSign = `public_id=${uploadedPublicId}&timestamp=${timestamp}${apiSecret}`;
         
-        const encoder = new TextEncoder();
-        const hashBuffer = await crypto.subtle.digest('SHA-1', encoder.encode(strToSign));
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        const signature = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        const signature = await cloudinarySha1(strToSign);
 
         const destroyFd = new FormData();
         destroyFd.append("public_id", uploadedPublicId);

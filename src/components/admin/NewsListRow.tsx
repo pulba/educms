@@ -5,6 +5,7 @@ interface NewsItem {
   id: number;
   title: string;
   slug: string;
+  excerpt?: string | null;
   featuredImage: string | null;
   status: string | null;
   authorId?: string | null;
@@ -46,17 +47,44 @@ export function NewsListRow({ item, onEdit, onDelete, onPreview, onRestore, isTr
             className={`block min-w-0 ${isTrash ? 'cursor-default' : 'group/title cursor-pointer'}`}
             title={isTrash ? undefined : "Edit berita"}
           >
-            <span
-              className={`block text-xs md:text-sm font-semibold leading-snug min-w-0 ${isTrash ? 'text-slate-500' : 'text-slate-800 group-hover/title:text-blue-700 transition-colors'}`}
-              style={{
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical' as const,
-                overflow: 'hidden',
-              }}
-            >
-              {item.title}
-            </span>
+            <div className="flex gap-3 items-start">
+              {/* Thumbnail */}
+              <div className="w-16 h-12 shrink-0 bg-slate-100 rounded overflow-hidden flex items-center justify-center border border-slate-200 mt-0.5">
+                {item.featuredImage ? (
+                  <img src={item.featuredImage} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <span className="material-symbols-outlined text-slate-300">image</span>
+                )}
+              </div>
+              
+              {/* Text */}
+              <div className="min-w-0 flex-1">
+                <span
+                  className={`block text-xs md:text-sm font-semibold leading-snug min-w-0 ${isTrash ? 'text-slate-500' : 'text-slate-800 group-hover/title:text-blue-700 transition-colors'}`}
+                  style={{
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical' as const,
+                    overflow: 'hidden',
+                  }}
+                >
+                  {item.title}
+                </span>
+                {item.excerpt && (
+                  <span 
+                    className="block text-[10px] sm:text-xs text-slate-500 mt-1"
+                    style={{
+                      display: '-webkit-box',
+                      WebkitLineClamp: 1,
+                      WebkitBoxOrient: 'vertical' as const,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {item.excerpt}
+                  </span>
+                )}
+              </div>
+            </div>
           </a>
 
           {/* Status & Date */}
@@ -107,12 +135,34 @@ export function NewsListRow({ item, onEdit, onDelete, onPreview, onRestore, isTr
           className={`block min-w-0 ${isTrash ? 'cursor-default' : 'group/title cursor-pointer'}`}
           title={isTrash ? undefined : "Edit berita"}
         >
-          <span
-            className={`block text-sm font-semibold leading-snug min-w-0 ${isTrash ? 'text-slate-500' : 'text-slate-800 group-hover/title:text-blue-700 transition-colors'}`}
-            style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden' }}
-          >
-            {item.title}
-          </span>
+          <div className="flex gap-4 items-center">
+            {/* Thumbnail */}
+            <div className="w-16 h-11 shrink-0 bg-slate-100 rounded overflow-hidden flex items-center justify-center border border-slate-200">
+              {item.featuredImage ? (
+                <img src={item.featuredImage} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <span className="material-symbols-outlined text-slate-300 text-xl">image</span>
+              )}
+            </div>
+
+            {/* Text */}
+            <div className="min-w-0 flex-1">
+              <span
+                className={`block text-sm font-semibold leading-snug min-w-0 ${isTrash ? 'text-slate-500' : 'text-slate-800 group-hover/title:text-blue-700 transition-colors'}`}
+                style={{ display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden' }}
+              >
+                {item.title}
+              </span>
+              {item.excerpt && (
+                <span 
+                  className="block text-xs text-slate-500 mt-1"
+                  style={{ display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden' }}
+                >
+                  {item.excerpt}
+                </span>
+              )}
+            </div>
+          </div>
         </a>
       </td>
 

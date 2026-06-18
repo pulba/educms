@@ -1,9 +1,9 @@
 import type { APIRoute } from "astro";
 import { db } from "@/db";
 import { posts, users } from "@/db/schema";
-import { eq, like, and, desc, sql, isNull, isNotNull } from "drizzle-orm";
+import { eq, like, and, desc, sql, isNull, isNotNull, count } from "drizzle-orm";
 
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, locals }) => {
   try {
     const search = url.searchParams.get("search") || "";
     const status = url.searchParams.get("status") || "";
@@ -29,6 +29,14 @@ export const GET: APIRoute = async ({ url }) => {
       conditions.push(eq(posts.status, status as "draft" | "published" | "archived"));
     }
 
+    // Public headless read protection: If not logged in, force published and past publishedAt
+    const isAdmin = !!locals.user;
+    if (!isAdmin) {
+      conditions.push(eq(posts.status, "published"));
+      const now = new Date().toISOString();
+      conditions.push(sql`${posts.publishedAt} <= ${now} OR ${posts.publishedAt} IS NULL`);
+    }
+
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
     // Get posts with author info
@@ -45,6 +53,7 @@ export const GET: APIRoute = async ({ url }) => {
         updatedAt: posts.updatedAt,
         deletedAt: posts.deletedAt,
         publishedAt: posts.publishedAt,
+        categoryId: posts.categoryId,
         authorName: users.displayName,
       })
       .from(posts)
@@ -56,7 +65,7 @@ export const GET: APIRoute = async ({ url }) => {
 
     // Get total count
     const countResult = await db
-      .select({ count: sql<number>`count(*)` })
+      .select({ count: count() })
       .from(posts)
       .where(whereClause);
 
@@ -64,7 +73,7 @@ export const GET: APIRoute = async ({ url }) => {
 
     // Get trash count (for badge)
     const trashCountResult = await db
-      .select({ count: sql<number>`count(*)` })
+      .select({ count: count() })
       .from(posts)
       .where(isNotNull(posts.deletedAt));
 
@@ -103,6 +112,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
       status: postStatus,
       featuredImage,
       tags,
+      categoryId,
+      publishedAt,
       metaDescription,
       metaKeywords,
     } = body;
@@ -126,11 +137,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
         authorId,
         featuredImage: featuredImage || null,
         tags: tags || null,
+        categoryId: categoryId ? parseInt(categoryId) : null,
         metaDescription: metaDescription || null,
         metaKeywords: metaKeywords || null,
         createdAt: now,
         updatedAt: now,
-        publishedAt: finalStatus === "published" ? now : null,
+        publishedAt: publishedAt || (finalStatus === "published" ? now : null),
       })
       .returning();
 
@@ -139,7 +151,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       headers: { "Content-Type": "application/json" },
     });
   } catch (error: any) {
-    if (error.message?.includes("UNIQUE")) {
+    if (error.code === "SQLITE_CONSTRAINT" || error.message?.includes("UNIQUE") || error.cause?.message?.includes("UNIQUE") || error.cause?.code === "SQLITE_CONSTRAINT") {
       return new Response("Slug sudah digunakan", { status: 409 });
     }
     console.error(error);

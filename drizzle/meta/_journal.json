@@ -15,6 +15,13 @@
       "when": 1777634232972,
       "tag": "0001_white_rictor",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1781796966181,
+      "tag": "0002_sparkling_thor",
+      "breakpoints": true
     }
   ]
 }

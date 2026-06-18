@@ -13,7 +13,7 @@ import { Loader2, UploadCloud, Trash2, Copy, Search, Image as ImageIcon, FileTex
 import { toast } from "sonner";
 import { getOptimizedMediaUrl } from "@/lib/cloudinary";
 import { format } from "date-fns";
-import { id } from "date-fns/locale";
+import { id } from "date-fns/locale/id";
 import { MediaGridSkeleton } from "./AdminSkeletons";
 import { compressImage } from "@/lib/compress-image";
 

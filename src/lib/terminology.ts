@@ -110,13 +110,8 @@ export function getSchoolTerminology(jsonString?: string | null): TerminologyDat
 /**
  * Replace {short}, {long}, {label}, {plural}, {formal} in a template string based on a TermItem
  */
+// ponytail: single-pass replace instead of 5 chained .replace() calls
 export function t(template: string, termItem: z.infer<typeof TermItemSchema>): string {
   if (!template || !termItem) return template;
-  let result = template;
-  result = result.replace(/{label}/g, termItem.label);
-  result = result.replace(/{plural}/g, termItem.plural);
-  result = result.replace(/{short}/g, termItem.short);
-  result = result.replace(/{long}/g, termItem.long);
-  result = result.replace(/{formal}/g, termItem.formal);
-  return result;
+  return template.replace(/{(label|plural|short|long|formal)}/g, (_, k) => termItem[k as keyof typeof termItem]);
 }

@@ -35,6 +35,8 @@ export const PUT: APIRoute = async ({ params, request }) => {
       status: newStatus,
       featuredImage,
       tags,
+      categoryId,
+      publishedAt,
       metaDescription,
       metaKeywords,
     } = body;
@@ -57,17 +59,25 @@ export const PUT: APIRoute = async ({ params, request }) => {
       status: newStatus || "draft",
       featuredImage: featuredImage || null,
       tags: tags || null,
+      categoryId: categoryId ? parseInt(categoryId) : null,
       metaDescription: metaDescription || null,
       metaKeywords: metaKeywords || null,
       updatedAt: now,
     };
 
-    // Publish transition: set publishedAt
-    if (newStatus === "published" && currentStatus !== "published") {
-      updateData.publishedAt = now;
+    // If a custom publishedAt is provided, use it
+    if (publishedAt) {
+      updateData.publishedAt = publishedAt;
+    } else {
+      // Publish transition: set publishedAt if not already set
+      if (newStatus === "published" && currentStatus !== "published") {
+        updateData.publishedAt = now;
+      }
     }
 
-    // Unpublish transition: clear publishedAt
+    // Unpublish transition: clear publishedAt if moving back to draft
+    // But if they provided a publishedAt specifically, we might keep it or clear it.
+    // Standard CMS behavior: clear publishedAt when unpublished manually.
     if (newStatus === "draft" && currentStatus === "published") {
       updateData.publishedAt = null;
     }
@@ -87,7 +97,7 @@ export const PUT: APIRoute = async ({ params, request }) => {
       headers: { "Content-Type": "application/json" },
     });
   } catch (error: any) {
-    if (error.message?.includes("UNIQUE")) {
+    if (error.code === "SQLITE_CONSTRAINT" || error.message?.includes("UNIQUE") || error.cause?.message?.includes("UNIQUE") || error.cause?.code === "SQLITE_CONSTRAINT") {
       return new Response("Slug sudah digunakan", { status: 409 });
     }
     console.error(error);

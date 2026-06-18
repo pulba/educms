@@ -1,10 +1,33 @@
 ---
 import { db } from "@/db";
-import { posts, users } from "@/db/schema";
-import { eq, and, isNull } from "drizzle-orm";
+import { posts, users, categories } from "@/db/schema";
+import { eq, and, isNull, sql } from "drizzle-orm";
+import { verifySessionToken, SESSION_COOKIE_NAME } from "@/lib/auth-server";
 
 const { slug } = Astro.params;
 if (!slug) return Astro.redirect("/404");
+
+// Check preview mode
+const isPreview = Astro.url.searchParams.get("preview") === "true";
+let isAdmin = false;
+if (isPreview) {
+  const sessionCookie = Astro.cookies.get(SESSION_COOKIE_NAME)?.value;
+  if (sessionCookie) {
+    try {
+      const payload = await verifySessionToken(sessionCookie);
+      if (payload) isAdmin = true;
+    } catch {}
+  }
+}
+
+const now = new Date().toISOString();
+const conditions = [eq(posts.slug, slug), isNull(posts.deletedAt)];
+
+if (!isAdmin) {
+  conditions.push(eq(posts.status, "published"));
+  // Only show if publishedAt is in the past or null
+  conditions.push(sql`${posts.publishedAt} <= ${now} OR ${posts.publishedAt} IS NULL`);
+}
 
 const results = await db
   .select({
@@ -16,6 +39,7 @@ const results = await db
     status: posts.status,
     featuredImage: posts.featuredImage,
     tags: posts.tags,
+    categoryName: categories.name,
     metaDescription: posts.metaDescription,
     metaKeywords: posts.metaKeywords,
     viewCount: posts.viewCount,
@@ -26,23 +50,20 @@ const results = await db
   })
   .from(posts)
   .leftJoin(users, eq(posts.authorId, users.id))
-  .where(
-    and(
-      eq(posts.slug, slug),
-      eq(posts.status, "published"),
-      isNull(posts.deletedAt)
-    )
-  )
+  .leftJoin(categories, eq(posts.categoryId, categories.id))
+  .where(and(...conditions))
   .limit(1);
 
 const post = results[0];
 if (!post) return Astro.redirect("/404");
 
-// Increment view count
-await db
-  .update(posts)
-  .set({ viewCount: (post.viewCount || 0) + 1 })
-  .where(eq(posts.id, post.id));
+// Increment view count only if not preview
+if (!isAdmin) {
+  await db
+    .update(posts)
+    .set({ viewCount: (post.viewCount || 0) + 1 })
+    .where(eq(posts.id, post.id));
+}
 
 const beritaLabel = "Berita";
 
@@ -126,17 +147,27 @@ const readTime = Math.max(1, Math.ceil(wordCount / 200));
     .article-meta-item { display: flex; align-items: center; gap: 0.35rem; }
     .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #cbd5e1; }
 
-    /* Tags */
+    /* Tags & Category */
     .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
     .tag {
       display: inline-block;
       padding: 0.25rem 0.75rem;
       font-size: 0.75rem;
       font-weight: 600;
-      color: #3b82f6;
-      background: #eff6ff;
+      color: #64748b;
+      background: #f1f5f9;
       border-radius: 9999px;
-      border: 1px solid #dbeafe;
+      border: 1px solid #e2e8f0;
+    }
+    .category-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #3b82f6;
+      border-radius: 9999px;
+      border: 1px solid #2563eb;
     }
 
     /* Content — Article Typography */
@@ -250,6 +281,11 @@ const readTime = Math.max(1, Math.ceil(wordCount / 200));
 
     <!-- Header -->
     <header class="article-header">
+      {isAdmin && (
+        <div style="margin-bottom: 1rem; padding: 0.5rem; background: #fef3c7; color: #b45309; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 600; text-align: center;">
+          Mode Preview: Menampilkan draft / artikel terjadwal.
+        </div>
+      )}
       <h1 class="article-title">{post.title}</h1>
       <div class="article-meta">
         {post.authorName && (
@@ -264,8 +300,11 @@ const readTime = Math.max(1, Math.ceil(wordCount / 200));
         <span class="meta-dot"></span>
         <span class="article-meta-item">{readTime} menit baca</span>
       </div>
-      {tagList.length > 0 && (
+      {(post.categoryName || tagList.length > 0) && (
         <div class="tags">
+          {post.categoryName && (
+            <span class="category-badge">{post.categoryName}</span>
+          )}
           {tagList.map((tag: string) => (
             <span class="tag">{tag}</span>
           ))}

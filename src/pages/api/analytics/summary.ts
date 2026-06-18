@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import * as jose from "jose";
 
 // Type definitions for our processed data
 export interface GAStatsSummary {
@@ -8,75 +9,26 @@ export interface GAStatsSummary {
   chartData: Array<{ date: string; visitors: number; views: number; sessions: number }>;
 }
 
-/**
- * Generate a signed JWT (Google OAuth2) using only Web Crypto API.
- * Compatible with Cloudflare Workers, Deno, and all edge runtimes.
- */
-async function createServiceAccountJWT(
-  clientEmail: string,
-  privateKeyPem: string,
-  scopes: string[]
-): Promise<string> {
+// ponytail: reuse jose (already installed) instead of hand-rolled Web Crypto JWT.
+// Token cache eliminates ~400ms JWT+OAuth round-trip on warm requests.
+let _gaToken: string | null = null;
+let _gaTokenExp = 0;
+
+async function getAccessToken(clientEmail: string, privateKeyPem: string): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
-  const header = { alg: "RS256", typ: "JWT" };
-  const payload = {
-    iss: clientEmail,
-    scope: scopes.join(" "),
-    aud: "https://oauth2.googleapis.com/token",
-    iat: now,
-    exp: now + 3600,
-  };
+  if (_gaToken && now < _gaTokenExp - 60) return _gaToken;
 
-  const encode = (obj: object) =>
-    btoa(JSON.stringify(obj))
-      .replace(/\+/g, "-")
-      .replace(/\//g, "_")
-      .replace(/=+$/, "");
-
-  const headerB64 = encode(header);
-  const payloadB64 = encode(payload);
-  const unsignedToken = `${headerB64}.${payloadB64}`;
-
-  // Import the RSA private key using Web Crypto API
-  const pemBody = privateKeyPem
-    .replace(/-----BEGIN PRIVATE KEY-----/, "")
-    .replace(/-----END PRIVATE KEY-----/, "")
-    .replace(/\s/g, "");
-
-  const binaryKey = Uint8Array.from(atob(pemBody), (c) => c.charCodeAt(0));
-
-  const cryptoKey = await crypto.subtle.importKey(
-    "pkcs8",
-    binaryKey,
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-
-  const signature = await crypto.subtle.sign(
-    "RSASSA-PKCS1-v1_5",
-    cryptoKey,
-    new TextEncoder().encode(unsignedToken)
-  );
-
-  const signatureB64 = btoa(String.fromCharCode(...new Uint8Array(signature)))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-
-  return `${unsignedToken}.${signatureB64}`;
-}
-
-/**
- * Exchange a signed JWT for a Google OAuth2 access token.
- */
-async function getAccessToken(
-  clientEmail: string,
-  privateKey: string
-): Promise<string> {
-  const jwt = await createServiceAccountJWT(clientEmail, privateKey, [
-    "https://www.googleapis.com/auth/analytics.readonly",
-  ]);
+  const key = await jose.importPKCS8(privateKeyPem, "RS256");
+  const jwt = await new jose.SignJWT({
+    scope: "https://www.googleapis.com/auth/analytics.readonly",
+  })
+    .setProtectedHeader({ alg: "RS256" })
+    .setIssuer(clientEmail)
+    .setSubject(clientEmail)
+    .setAudience("https://oauth2.googleapis.com/token")
+    .setIssuedAt(now)
+    .setExpirationTime(now + 3600)
+    .sign(key);
 
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
@@ -92,8 +44,10 @@ async function getAccessToken(
     throw new Error(`OAuth token exchange failed: ${res.status} - ${errText}`);
   }
 
-  const data = await res.json() as { access_token: string };
-  return data.access_token;
+  const data = await res.json() as { access_token: string; expires_in: number };
+  _gaToken = data.access_token;
+  _gaTokenExp = now + data.expires_in;
+  return _gaToken;
 }
 
 /**

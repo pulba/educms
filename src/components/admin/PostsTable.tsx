@@ -42,6 +42,7 @@ interface PostsTableProps {
   initialData?: {
     data: Post[];
     pagination: PaginationInfo;
+    trashCount?: number;
   };
   userRole?: string;
   userId?: string;
@@ -63,10 +64,11 @@ export function PostsTable({ initialData, userRole = "viewer", userId = "" }: Po
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [activeTab, setActiveTab] = useState<"all" | "trash">("all");
-  const [trashCount, setTrashCount] = useState(0);
+  const [trashCount, setTrashCount] = useState(initialData?.trashCount || 0);
 
   // Skip only the very first mount if SSR data was provided
   const isFirstMount = React.useRef(!!initialData);
+  const isFirstTabMount = React.useRef(!!initialData);
 
   const fetchPosts = async (page = 1, tab?: "all" | "trash") => {
     setIsLoading(true);
@@ -104,8 +106,12 @@ export function PostsTable({ initialData, userRole = "viewer", userId = "" }: Po
     return () => clearTimeout(timer);
   }, [search]);
 
-  // Fetch immediately when tab changes (no debounce)
+  // Fetch immediately when tab changes (skip first mount if SSR data exists)
   useEffect(() => {
+    if (isFirstTabMount.current) {
+      isFirstTabMount.current = false;
+      return;
+    }
     fetchPosts(1, activeTab);
   }, [activeTab]);
 
@@ -194,11 +200,9 @@ export function PostsTable({ initialData, userRole = "viewer", userId = "" }: Po
         >
           <span className="material-symbols-outlined text-base">delete</span>
           Trash
-          {trashCount > 0 && (
-            <span className="bg-red-100 text-red-600 text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
-              {trashCount}
-            </span>
-          )}
+          <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center ${trashCount > 0 ? 'bg-red-100 text-red-600' : 'bg-slate-100 text-slate-500'}`}>
+            {trashCount}
+          </span>
         </button>
       </div>
 

@@ -6,6 +6,7 @@ import { Loader2, Upload, ImageIcon, Check, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { compressImage } from "@/lib/compress-image";
+import { cn } from "@/lib/utils";
 
 interface MediaItem {
   id: number;
@@ -30,6 +31,7 @@ export function MediaPickerDialog({ open, onOpenChange, onSelect, title = "Pilih
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
   const [compressionInfo, setCompressionInfo] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   const fetchMedia = async () => {
     setIsLoading(true);
@@ -194,9 +196,37 @@ export function MediaPickerDialog({ open, onOpenChange, onSelect, title = "Pilih
             </div>
           </TabsContent>
 
-          {/* Upload Tab */}
-          <TabsContent value="upload" className="flex-1 mt-4">
-            <label className="border-2 border-dashed border-slate-300 rounded-2xl p-12 flex flex-col items-center justify-center cursor-pointer hover:border-blue-700/50 hover:bg-blue-50/30 transition-all block group min-h-[300px]">
+          <TabsContent value="upload" className="flex-1 mt-4 p-1">
+            <label
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsDragging(true);
+              }}
+              onDragLeave={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsDragging(false);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsDragging(false);
+                if (isUploading) return;
+                const file = e.dataTransfer?.files?.[0];
+                if (file && file.type.startsWith("image/")) {
+                  handleUploadNew(file);
+                } else if (file) {
+                  toast.error("File harus berupa gambar");
+                }
+              }}
+              className={cn(
+                "border-2 border-dashed rounded-2xl p-12 flex flex-col items-center justify-center cursor-pointer transition-all w-full group min-h-[300px]",
+                isDragging
+                  ? "border-blue-700 bg-blue-50/50 shadow-md"
+                  : "border-slate-300 hover:border-blue-700/50 hover:bg-blue-50/30"
+              )}
+            >
               {isUploading ? (
                 <>
                   <Loader2 className="h-12 w-12 animate-spin text-blue-700 mb-4" />

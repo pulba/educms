@@ -17,13 +17,15 @@ function ImageUpload({ value, onChange, label }: { value: string; onChange: (url
     <div className="space-y-2">
       <Label className="text-sm font-semibold text-slate-700">{label}</Label>
       {value ? (
-        <div className="relative rounded-lg overflow-hidden border border-slate-200 bg-slate-50 group">
-          <img src={value} alt="Preview" className="w-full h-36 object-contain p-2" />
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-            <Button type="button" variant="secondary" size="sm" onClick={() => { onChange(""); setPickerOpen(true); }}>
-              Ganti
+        <div className="space-y-2">
+          <div className="rounded-lg overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center h-36">
+            <img src={value} alt="Preview" className="max-h-full max-w-full object-contain p-2" />
+          </div>
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" size="sm" className="flex-1 font-bold rounded-xl" onClick={() => setPickerOpen(true)}>
+              Ganti Gambar
             </Button>
-            <Button type="button" variant="destructive" size="sm" onClick={() => onChange("")}>
+            <Button type="button" variant="ghost" size="sm" className="text-red-600 hover:text-red-700 hover:bg-red-50 font-bold rounded-xl" onClick={() => onChange("")}>
               Hapus
             </Button>
           </div>
@@ -282,6 +284,17 @@ function IdentityForm({ data, updateField }: { data: Record<string, any>; update
         <TextField label="NPSN" value={data.npsn || ""} onChange={(v) => updateField("npsn", v)} />
         <TextField label="Akreditasi" value={data.accreditation || ""} onChange={(v) => updateField("accreditation", v)} />
         <TextField label="Kurikulum" value={data.curriculum || ""} onChange={(v) => updateField("curriculum", v)} />
+      </div>
+
+      <div className="flex items-center space-x-2 pt-4 border-t border-slate-100">
+        <Switch
+          id="enable-majors"
+          checked={data.enableMajors !== undefined ? data.enableMajors : true}
+          onCheckedChange={(c) => updateField("enableMajors", c)}
+        />
+        <Label htmlFor="enable-majors" className="font-semibold text-slate-800 cursor-pointer">
+          Aktifkan Fitur Jurusan
+        </Label>
       </div>
 
       <hr className="border-slate-100" />

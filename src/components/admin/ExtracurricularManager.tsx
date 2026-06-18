@@ -97,8 +97,8 @@ export function ExtracurricularManager({ userRole = "viewer" }: { userRole?: str
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const fetchExtracurriculars = async () => {
-    setIsLoading(true);
+  const fetchExtracurriculars = async (silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       const res = await fetch("/api/extracurriculars");
       const data = await res.json();
@@ -106,7 +106,7 @@ export function ExtracurricularManager({ userRole = "viewer" }: { userRole?: str
     } catch {
       toast.error("Gagal memuat data ekstrakurikuler");
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   };
 
@@ -210,6 +210,11 @@ export function ExtracurricularManager({ userRole = "viewer" }: { userRole?: str
   };
 
   const toggleActiveStatus = async (item: Extracurricular, checked: boolean) => {
+    // Optimistic Update
+    setExtracurriculars((prev) =>
+      prev.map((e) => (e.id === item.id ? { ...e, isActive: checked } : e))
+    );
+
     try {
       const res = await fetch(`/api/extracurriculars/${item.id}`, {
         method: "PUT",
@@ -218,8 +223,12 @@ export function ExtracurricularManager({ userRole = "viewer" }: { userRole?: str
       });
       if (!res.ok) throw new Error();
       toast.success(`Status ${item.name} diperbarui`);
-      fetchExtracurriculars();
+      fetchExtracurriculars(true);
     } catch {
+      // Revert if request fails
+      setExtracurriculars((prev) =>
+        prev.map((e) => (e.id === item.id ? { ...e, isActive: !checked } : e))
+      );
       toast.error("Gagal memperbarui status");
     }
   };

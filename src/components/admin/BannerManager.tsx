@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, ImageIcon, GripVertical, Plus, Trash2, Pencil, Star, StarOff } from "lucide-react";
+import { Loader2, ImageIcon, GripVertical, Plus, Trash2, Pencil, Star, StarOff, ChevronLeft, Folder } from "lucide-react";
 import { toast } from "sonner";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -16,8 +16,17 @@ import { MediaPickerDialog } from "./MediaPickerDialog";
 import { cn } from "@/lib/utils";
 import { getOptimizedMediaUrl } from "@/lib/cloudinary";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AlbumManager } from "./AlbumManager";
 
 // --- Types ---
+interface Album {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  coverImageUrl: string | null;
+  createdAt: string;
+}
 interface Banner {
   id: number; title: string; subtitle: string; description: string; imageUrl: string;
   primaryCtaText: string | null; primaryCtaHref: string | null;
@@ -168,7 +177,8 @@ export function BannerManager({ userRole = "viewer" }: { userRole?: string }) {
   const [banners, setBanners] = useState<Banner[]>([]);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [galleryLoading, setGalleryLoading] = useState(true);
+  const [galleryLoading, setGalleryLoading] = useState(false);
+  const [selectedAlbum, setSelectedAlbum] = useState<Album | null>(null);
 
   // Banner form
   const [formOpen, setFormOpen] = useState(false);
@@ -188,10 +198,26 @@ export function BannerManager({ userRole = "viewer" }: { userRole?: string }) {
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
 
-  const fetchBanners = async () => { setIsLoading(true); try { const res = await fetch("/api/banners"); setBanners(await res.json()); } catch { toast.error("Gagal memuat banner"); } finally { setIsLoading(false); } };
-  const fetchGallery = async () => { setGalleryLoading(true); try { const res = await fetch("/api/galleries"); setGallery(await res.json()); } catch { toast.error("Gagal memuat galeri"); } finally { setGalleryLoading(false); } };
+  const fetchBanners = async (silent = false) => { if (!silent) setIsLoading(true); try { const res = await fetch("/api/banners"); setBanners(await res.json()); } catch { toast.error("Gagal memuat banner"); } finally { if (!silent) setIsLoading(false); } };
+  const fetchGallery = async (albumId?: number, silent = false) => { 
+    if (!silent) setGalleryLoading(true); 
+    try { 
+      const url = albumId ? `/api/galleries?albumId=${albumId}` : "/api/galleries";
+      const res = await fetch(url); 
+      setGallery(await res.json()); 
+    } catch { 
+      toast.error("Gagal memuat galeri"); 
+    } finally { 
+      if (!silent) setGalleryLoading(false); 
+    } 
+  };
 
-  useEffect(() => { fetchBanners(); fetchGallery(); }, []);
+  useEffect(() => { 
+    fetchBanners(); 
+    if (selectedAlbum) {
+      fetchGallery(selectedAlbum.id);
+    }
+  }, [selectedAlbum]);
 
   // --- Banner handlers ---
   const openAddBanner = () => { setEditingId(null); setForm({ ...emptyBannerForm, sortOrder: banners.length }); setFormOpen(true); };
@@ -213,7 +239,22 @@ export function BannerManager({ userRole = "viewer" }: { userRole?: string }) {
     try { await fetch(`/api/banners/${deleteId}`, { method: "DELETE" }); toast.success("Banner dihapus"); fetchBanners(); } catch { toast.error("Gagal menghapus"); } finally { setIsDeleting(false); setDeleteId(null); }
   };
 
-  const toggleBanner = async (id: number, cur: boolean) => { try { await fetch(`/api/banners/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isActive: !cur }) }); fetchBanners(); } catch { toast.error("Gagal mengubah status"); } };
+  const toggleBanner = async (id: number, cur: boolean) => {
+    const nextVal = !cur;
+    setBanners(prev => prev.map(b => b.id === id ? { ...b, isActive: nextVal } : b));
+    try {
+      const res = await fetch(`/api/banners/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: nextVal })
+      });
+      if (!res.ok) throw new Error();
+      fetchBanners(true);
+    } catch {
+      setBanners(prev => prev.map(b => b.id === id ? { ...b, isActive: cur } : b));
+      toast.error("Gagal mengubah status");
+    }
+  };
 
   const handleBannerDragEnd = async (event: any) => {
     const { active, over } = event;
@@ -233,18 +274,34 @@ export function BannerManager({ userRole = "viewer" }: { userRole?: string }) {
     if (!galleryForm.imageUrl.trim()) { toast.error("Gambar wajib diisi"); return; }
     setGallerySaving(true);
     try {
-      const res = await fetch("/api/galleries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(galleryForm) });
+      const payload = { ...galleryForm, albumId: selectedAlbum?.id || null };
+      const res = await fetch("/api/galleries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       if (!res.ok) throw new Error();
-      toast.success("Foto galeri ditambahkan"); setGalleryFormOpen(false); fetchGallery();
+      toast.success("Foto galeri ditambahkan"); setGalleryFormOpen(false); fetchGallery(selectedAlbum?.id);
     } catch { toast.error("Gagal menyimpan"); } finally { setGallerySaving(false); }
   };
 
   const deleteGallery = async () => {
     if (!galleryDeleteId) return;
-    try { await fetch(`/api/galleries/${galleryDeleteId}`, { method: "DELETE" }); toast.success("Foto dihapus"); fetchGallery(); } catch { toast.error("Gagal menghapus"); } finally { setGalleryDeleteId(null); }
+    try { await fetch(`/api/galleries/${galleryDeleteId}`, { method: "DELETE" }); toast.success("Foto dihapus"); fetchGallery(selectedAlbum?.id); } catch { toast.error("Gagal menghapus"); } finally { setGalleryDeleteId(null); }
   };
 
-  const toggleFeatured = async (id: number, cur: boolean) => { try { await fetch(`/api/galleries/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isFeatured: !cur }) }); fetchGallery(); } catch { toast.error("Gagal mengubah status"); } };
+  const toggleFeatured = async (id: number, cur: boolean) => {
+    const nextVal = !cur;
+    setGallery(prev => prev.map(g => g.id === id ? { ...g, isFeatured: nextVal } : g));
+    try {
+      const res = await fetch(`/api/galleries/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isFeatured: nextVal })
+      });
+      if (!res.ok) throw new Error();
+      fetchGallery(selectedAlbum?.id, true);
+    } catch {
+      setGallery(prev => prev.map(g => g.id === id ? { ...g, isFeatured: cur } : g));
+      toast.error("Gagal mengubah status");
+    }
+  };
 
   const handleGalleryDragEnd = async (event: any) => {
     const { active, over } = event;
@@ -320,31 +377,54 @@ export function BannerManager({ userRole = "viewer" }: { userRole?: string }) {
 
         {/* === GALLERY TAB === */}
         <TabsContent value="gallery" className="outline-none space-y-4 w-full max-w-full min-w-0">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 w-full max-w-full min-w-0">
-            <p className="text-fluid-xs text-slate-400 truncate">{gallery.length} foto dalam galeri sekolah</p>
-            {canEdit && (
-            <Button 
-              onClick={openAddGallery} 
-              className="w-full sm:w-auto bg-blue-900 hover:bg-blue-800 rounded-xl px-6 h-12 font-bold gap-2 shadow-lg shadow-blue-900/10 transition-all active:scale-95 shrink-0"
-            >
-              <Plus size={18} /> Tambah Foto Galeri
-            </Button>
-            )}
-          </div>
-          {galleryLoading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 animate-in fade-in duration-500">
-              {Array.from({ length: 10 }).map((_, i) => (
-                <Skeleton key={i} className="aspect-square rounded-xl" />
-              ))}
-            </div>
-          ) : gallery.length === 0 ? (
-            <div className="border-2 border-dashed rounded-xl p-12 text-center text-slate-400"><ImageIcon className="mx-auto h-12 w-12 opacity-20 mb-4" /><p className="font-medium text-slate-900">Belum ada foto</p><p className="text-sm">Tambahkan foto aktivitas sekolah untuk ditampilkan di halaman Galeri.</p></div>
+          {!selectedAlbum ? (
+            <AlbumManager onSelectAlbum={setSelectedAlbum} />
           ) : (
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleGalleryDragEnd}>
-              <SortableContext items={gallery.map(g => g.id)} strategy={verticalListSortingStrategy}>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">{gallery.map(g => <SortableGalleryCard key={g.id} item={g} onDelete={id => setGalleryDeleteId(id)} onToggleFeatured={toggleFeatured} canEdit={canEdit} />)}</div>
-              </SortableContext>
-            </DndContext>
+            <>
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 w-full max-w-full min-w-0">
+                <div className="flex items-center gap-3">
+                  <Button variant="ghost" size="icon" onClick={() => setSelectedAlbum(null)} className="rounded-xl">
+                    <ChevronLeft size={20} />
+                  </Button>
+                  <div>
+                    <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                      <Folder size={18} className="text-blue-600" />
+                      {selectedAlbum.name}
+                    </h2>
+                    <p className="text-xs text-slate-500">{gallery.length} foto dalam album ini</p>
+                  </div>
+                </div>
+                {canEdit && (
+                <Button 
+                  onClick={openAddGallery} 
+                  className="w-full sm:w-auto bg-blue-900 hover:bg-blue-800 rounded-xl px-6 h-12 font-bold gap-2 shadow-lg shadow-blue-900/10 transition-all active:scale-95 shrink-0"
+                >
+                  <Plus size={18} /> Tambah Foto ke Album
+                </Button>
+                )}
+              </div>
+              {galleryLoading ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 animate-in fade-in duration-500">
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <Skeleton key={i} className="aspect-square rounded-xl" />
+                  ))}
+                </div>
+              ) : gallery.length === 0 ? (
+                <div className="border-2 border-dashed rounded-xl p-12 text-center text-slate-400">
+                  <ImageIcon className="mx-auto h-12 w-12 opacity-20 mb-4" />
+                  <p className="font-medium text-slate-900">Album Kosong</p>
+                  <p className="text-sm">Belum ada foto di album ini. Klik tombol di atas untuk menambah foto.</p>
+                </div>
+              ) : (
+                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleGalleryDragEnd}>
+                  <SortableContext items={gallery.map(g => g.id)} strategy={verticalListSortingStrategy}>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                      {gallery.map(g => <SortableGalleryCard key={g.id} item={g} onDelete={id => setGalleryDeleteId(id)} onToggleFeatured={toggleFeatured} canEdit={canEdit} />)}
+                    </div>
+                  </SortableContext>
+                </DndContext>
+              )}
+            </>
           )}
         </TabsContent>
       </Tabs>

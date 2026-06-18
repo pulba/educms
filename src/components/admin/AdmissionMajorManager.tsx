@@ -95,9 +95,9 @@ export function AdmissionMajorManager({ initialPrograms, userRole = "viewer" }: 
   }, [programs]);
 
   // Fetch majors when program changes
-  const fetchMajors = useCallback(async () => {
+  const fetchMajors = useCallback(async (silent = false) => {
     if (!selectedProgramId) return;
-    setIsLoading(true);
+    if (!silent) setIsLoading(true);
     try {
       const res = await fetch(`/api/admissions/majors?programId=${selectedProgramId}&all=true`);
       const data = await res.json();
@@ -105,7 +105,7 @@ export function AdmissionMajorManager({ initialPrograms, userRole = "viewer" }: 
     } catch {
       toast.error("Gagal memuat jurusan");
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   }, [selectedProgramId]);
 
@@ -177,17 +177,29 @@ export function AdmissionMajorManager({ initialPrograms, userRole = "viewer" }: 
   };
 
   const handleToggle = async (id: number, currentValue: boolean) => {
+    const nextValue = !currentValue;
+    // Optimistic Update
+    setMajors((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, isActive: nextValue } : m))
+    );
+
     try {
       const res = await fetch(`/api/admissions/majors/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isActive: !currentValue }),
+        body: JSON.stringify({ isActive: nextValue }),
       });
       if (res.ok) {
-        toast.success(!currentValue ? "Jurusan diaktifkan" : "Jurusan dinonaktifkan");
-        fetchMajors();
+        toast.success(nextValue ? "Jurusan diaktifkan" : "Jurusan dinonaktifkan");
+        fetchMajors(true);
+      } else {
+        throw new Error();
       }
     } catch {
+      // Revert if request fails
+      setMajors((prev) =>
+        prev.map((m) => (m.id === id ? { ...m, isActive: currentValue } : m))
+      );
       toast.error("Gagal mengubah status");
     }
   };

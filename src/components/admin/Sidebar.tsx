@@ -4,34 +4,67 @@ import { toast } from 'sonner';
 import { getHiddenMenuPaths, type Role } from "@/lib/rbac";
 import { getSchoolTerminology, type TerminologyData } from "@/lib/terminology";
 
-const BASE_MENU_ITEMS = [
-  // --- Paling sering diakses (Harian/Mingguan) ---
+interface SubMenuItem {
+  id: string;
+  title: string;
+  href: string;
+  icon: string;
+  termKey?: string;
+}
+
+interface MenuGroup {
+  id: string;
+  title: string;
+  icon: string;
+  items: SubMenuItem[];
+}
+
+type MenuItem = SubMenuItem | MenuGroup;
+
+const MENU_STRUCTURE: MenuItem[] = [
   { id: "dashboard", title: "Dashboard", href: "/admin", icon: "dashboard" },
-  { id: "posts", title: "Berita", href: "/admin/posts", icon: "news" },
-  { id: "announcements", title: "Pengumuman", href: "/admin/announcements", icon: "campaign" },
+  {
+    id: "content",
+    title: "Konten Website",
+    icon: "language",
+    items: [
+      { id: "posts", title: "Berita", href: "/admin/posts", icon: "news" },
+      { id: "announcements", title: "Pengumuman", href: "/admin/announcements", icon: "campaign" },
+      { id: "banners", title: "Banner & Gallery", href: "/admin/banners", icon: "view_carousel" },
+      { id: "menus", title: "Menu Website", href: "/admin/menus", icon: "menu" },
+    ]
+  },
+  {
+    id: "academic",
+    title: "Data Akademik",
+    icon: "school",
+    items: [
+      { id: "staff", title: "Guru & Staff", href: "/admin/staff", icon: "group", termKey: "teacher" },
+      { id: "osis", title: "Pengurus OSIS", href: "/admin/osis", icon: "groups" },
+      { id: "ekstrakurikuler", title: "Ekstrakurikuler", href: "/admin/ekstrakurikuler", icon: "sports_basketball", termKey: "extracurricular" },
+      { id: "majors", title: "Jurusan", href: "/admin/majors", icon: "account_tree", termKey: "major" },
+      { id: "admissions", title: "Pendaftaran", href: "/admin/admissions", icon: "school", termKey: "admissions" },
+    ]
+  },
   { id: "inbox", title: "Pesan Masuk", href: "/admin/inbox", icon: "mail" },
   { id: "media", title: "Media Library", href: "/admin/media", icon: "image" },
-
-  // --- Manajemen Konten & Organisasi (Kadang-kadang) ---
-  { id: "banners", title: "Banner & Gallery", href: "/admin/banners", icon: "view_carousel" },
-  { id: "staff", title: "Guru & Staff", href: "/admin/staff", icon: "group", termKey: "teacher" },
-  { id: "osis", title: "Pengurus OSIS", href: "/admin/osis", icon: "groups" },
-  { id: "ekstrakurikuler", title: "Ekstrakurikuler", href: "/admin/ekstrakurikuler", icon: "sports_basketball", termKey: "extracurricular" },
-
-  // --- Pengaturan Sistem (Jarang/Sekali isi) ---
-  { id: "settings", title: "Profil & Pengaturan", href: "/admin/settings", icon: "settings" },
-  { id: "users", title: "Pengguna & Akses", href: "/admin/users", icon: "admin_panel_settings" },
-
-  // --- Modul Khusus / Musiman ---
-  { id: "divider", title: "divider", href: "#", icon: "" },
-  { id: "admissions", title: "Pendaftaran", href: "/admin/admissions", icon: "school", termKey: "admissions" },
+  {
+    id: "system",
+    title: "Sistem",
+    icon: "settings",
+    items: [
+      { id: "users", title: "Pengguna & Akses", href: "/admin/users", icon: "admin_panel_settings" },
+      { id: "settings", title: "Profil & Pengaturan", href: "/admin/settings", icon: "settings" },
+    ]
+  }
 ];
 
-export function Sidebar({ className, userRole = "viewer" }: { className?: string; userRole?: string }) {
+export function Sidebar({ className, userRole = "viewer", schoolLogo = "", schoolName = "Admin Panel" }: { className?: string; userRole?: string; schoolLogo?: string; schoolName?: string }) {
   const [currentPath, setCurrentPath] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [terminology, setTerminology] = useState<TerminologyData | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   // Fetch terminology
   useEffect(() => {
@@ -39,7 +72,6 @@ export function Sidebar({ className, userRole = "viewer" }: { className?: string
       .then(res => res.json())
       .then(data => {
         if (data && data.terminology) {
-          // API GET returns terminology as parsed object; getSchoolTerminology expects a string
           const termStr = typeof data.terminology === 'string'
             ? data.terminology
             : JSON.stringify(data.terminology);
@@ -52,18 +84,49 @@ export function Sidebar({ className, userRole = "viewer" }: { className?: string
   // Filter menu items based on user role and map dynamic labels
   const hiddenPaths = useMemo(() => getHiddenMenuPaths(userRole as Role), [userRole]);
   const visibleMenuItems = useMemo(() => {
-    return BASE_MENU_ITEMS
-      .filter(item => item.id === "divider" || !hiddenPaths.has(item.href))
-      .map(item => {
-        if (item.termKey && terminology) {
-          const dict = terminology.dictionary as any;
-          if (dict[item.termKey]) {
-            return { ...item, title: dict[item.termKey].label };
+    return MENU_STRUCTURE
+      .map(menu => {
+        if ('href' in menu) {
+          if (hiddenPaths.has(menu.href)) return null;
+          let title = menu.title;
+          if (menu.termKey && terminology) {
+            const dict = terminology.dictionary as any;
+            if (dict[menu.termKey]?.label) title = dict[menu.termKey].label;
           }
+          return { ...menu, title };
         }
-        return item;
-      });
+
+        const visibleItems = menu.items
+          .filter(item => !hiddenPaths.has(item.href))
+          .map(item => {
+            let title = item.title;
+            if (item.termKey && terminology) {
+              const dict = terminology.dictionary as any;
+              if (dict[item.termKey]?.label) title = dict[item.termKey].label;
+            }
+            return { ...item, title };
+          });
+
+        if (visibleItems.length === 0) return null;
+
+        return {
+          ...menu,
+          items: visibleItems
+        };
+      })
+      .filter(Boolean) as MenuItem[];
   }, [hiddenPaths, terminology]);
+
+  // ponytail: auto-expand active group on path or menu list change. single open ID state.
+  useEffect(() => {
+    if (!currentPath) return;
+    const activeGroup = visibleMenuItems.find(menu => 
+      'items' in menu && menu.items.some(item => currentPath === item.href || (item.href !== '/admin' && currentPath.startsWith(item.href)))
+    );
+    if (activeGroup) {
+      setOpenMenuId(activeGroup.id);
+    }
+  }, [currentPath, visibleMenuItems]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -144,11 +207,17 @@ export function Sidebar({ className, userRole = "viewer" }: { className?: string
           {/* Logo (Hanya tampil saat terbuka) */}
           {isSidebarOpen && (
             <div className="flex items-center gap-3 px-2 animate-in fade-in duration-200">
-              <div className="w-8 h-8 rounded-lg bg-blue-900 flex items-center justify-center text-white shrink-0">
-                <span className="material-symbols-outlined text-[18px]">school</span>
-              </div>
+              {schoolLogo ? (
+                <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center shrink-0 border border-slate-100 bg-slate-50">
+                  <img src={schoolLogo} alt="Logo" className="w-full h-full object-contain" />
+                </div>
+              ) : (
+                <div className="w-8 h-8 rounded-lg bg-blue-900 flex items-center justify-center text-white shrink-0">
+                  <span className="material-symbols-outlined text-[18px]">school</span>
+                </div>
+              )}
               <div className="overflow-hidden whitespace-nowrap">
-                <h2 className="text-lg font-bold text-blue-900 leading-tight">Admin Panel</h2>
+                <h2 className="text-lg font-bold text-blue-900 leading-tight truncate max-w-[140px]" title={schoolName}>{schoolName}</h2>
                 <p className="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">School CMS</p>
               </div>
             </div>
@@ -184,51 +253,126 @@ export function Sidebar({ className, userRole = "viewer" }: { className?: string
         </div>
 
         {/* Menu Navigasi */}
-        <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4 px-3 space-y-1 no-scrollbar">
-          {visibleMenuItems.map((item, index) => {
-            if (item.title === "divider") {
+        <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4 space-y-1 no-scrollbar">
+          {visibleMenuItems.map((menu) => {
+            const isGroup = 'items' in menu;
+
+            if (!isGroup) {
+              const item = menu as SubMenuItem;
+              const isActive = currentPath === item.href || (item.href !== '/admin' && currentPath.startsWith(item.href));
+
               return (
-                <div key={`divider-${index}`} className="my-3 px-2">
-                  <div className="border-t border-slate-200" />
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "flex items-center py-3 transition-colors group relative rounded-none",
+                    isActive
+                      ? "bg-slate-100 text-slate-900 font-semibold border-r-4 border-blue-900"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+                    !isSidebarOpen ? "justify-center px-0" : "px-6 gap-3"
+                  )}
+                >
+                  <span className="material-symbols-outlined text-[20px] shrink-0">{item.icon}</span>
+
                   {isSidebarOpen && (
-                    <div className="mt-3 mb-1 px-1">
-                      <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Modul Tambahan</p>
+                    <span className="text-sm font-medium whitespace-nowrap animate-in fade-in duration-200">
+                      {item.title}
+                    </span>
+                  )}
+
+                  {!isSidebarOpen && (
+                    <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-800 text-white text-xs font-medium rounded-md shadow-sm opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-200 whitespace-nowrap z-50">
+                      {item.title}
+                    </div>
+                  )}
+                </a>
+              );
+            } else {
+              const group = menu as MenuGroup;
+              const isOpen = openMenuId === group.id;
+              const hasActiveChild = group.items.some(item => currentPath === item.href || (item.href !== '/admin' && currentPath.startsWith(item.href)));
+
+              const toggleGroup = () => {
+                if (!isSidebarOpen) {
+                  setIsSidebarOpen(true);
+                  setOpenMenuId(group.id);
+                } else {
+                  setOpenMenuId(openMenuId === group.id ? null : group.id);
+                }
+              };
+
+              return (
+                <div key={group.id} className="space-y-1">
+                  <button
+                    onClick={toggleGroup}
+                    className={cn(
+                      "flex items-center w-full py-3 transition-colors group relative rounded-none",
+                      hasActiveChild && !isOpen
+                        ? "bg-slate-50 text-slate-900 font-semibold"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+                      !isSidebarOpen ? "justify-center px-0" : "px-6 gap-3"
+                    )}
+                  >
+                    <span className="material-symbols-outlined text-[20px] shrink-0">{group.icon}</span>
+
+                    {isSidebarOpen && (
+                      <>
+                        <span className="text-sm font-medium text-left flex-1 whitespace-nowrap animate-in fade-in duration-200">
+                          {group.title}
+                        </span>
+                        <span className={cn(
+                          "material-symbols-outlined text-[18px] transition-transform duration-200 shrink-0",
+                          isOpen && "rotate-180"
+                        )}>
+                          expand_more
+                        </span>
+                      </>
+                    )}
+
+                    {!isSidebarOpen && (
+                      <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-800 text-white text-xs font-medium rounded-md shadow-sm opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-200 whitespace-nowrap z-50">
+                        {group.title}
+                      </div>
+                    )}
+                  </button>
+
+                  {isSidebarOpen && (
+                    <div 
+                      className={cn(
+                        "grid transition-all duration-300 ease-in-out overflow-hidden bg-slate-50/50",
+                        isOpen ? "opacity-100" : "opacity-0"
+                      )}
+                      style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
+                    >
+                      <div className="min-h-0 overflow-hidden space-y-1 py-1">
+                        {group.items.map((item) => {
+                          const isActive = currentPath === item.href || (item.href !== '/admin' && currentPath.startsWith(item.href));
+
+                          return (
+                            <a
+                              key={item.href}
+                              href={item.href}
+                              className={cn(
+                                "flex items-center py-2.5 transition-colors group relative gap-3 pl-12 pr-6 rounded-none",
+                                isActive
+                                  ? "bg-slate-100 text-slate-900 font-semibold border-r-4 border-blue-900"
+                                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                              )}
+                            >
+                              <span className="material-symbols-outlined text-[18px] shrink-0">{item.icon}</span>
+                              <span className="text-sm font-medium whitespace-nowrap">
+                                {item.title}
+                              </span>
+                            </a>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                 </div>
               );
             }
-
-            const isActive = currentPath === item.href || (item.href !== '/admin' && currentPath.startsWith(item.href));
-
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center p-2 rounded-lg transition-colors group relative",
-                  isActive
-                    ? "bg-slate-100 text-slate-900"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
-                  !isSidebarOpen ? "justify-center gap-0" : "gap-3"
-                )}
-              >
-                <span className="material-symbols-outlined text-[20px] shrink-0">{item.icon}</span>
-
-                {isSidebarOpen && (
-                  <span className="text-sm font-medium whitespace-nowrap animate-in fade-in duration-200">
-                    {item.title}
-                  </span>
-                )}
-
-                {/* Tooltip Menu saat Sidebar Tertutup */}
-                {!isSidebarOpen && (
-                  <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1.5 bg-slate-800 text-white text-xs font-medium rounded-md shadow-sm opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-200 whitespace-nowrap z-50">
-                    {item.title}
-                  </div>
-                )}
-              </a>
-            );
           })}
         </nav>
       </aside>

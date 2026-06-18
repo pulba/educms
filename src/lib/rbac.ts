@@ -224,13 +224,8 @@ export function getHiddenMenuPaths(role: Role): Set<string> {
     hidden.add("/admin/settings");     // Settings — admin only
   }
 
-  if (role === "viewer") {
-    // Viewer cannot see Admissions section
-    hidden.add("/admin/admissions");
-  }
-
-  if (role === "author") {
-    // Author cannot see Admissions section
+  // ponytail: viewer and author both lack admissions access
+  if (role === "viewer" || role === "author") {
     hidden.add("/admin/admissions");
   }
 

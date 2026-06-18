@@ -3,7 +3,14 @@ import AdminLayout from "@/layouts/AdminLayout.astro";
 import { PostsTable } from "@/components/admin/PostsTable";
 import { db } from "@/db";
 import { posts } from "@/db/schema";
-import { desc, sql } from "drizzle-orm";
+import { desc, sql, isNull, isNotNull, and, count } from "drizzle-orm";
+
+// Auto-cleanup 30 days old trash
+const thirtyDaysAgo = new Date();
+thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+await db.delete(posts).where(
+  sql`deleted_at is not null and deleted_at < ${thirtyDaysAgo.toISOString()}`
+);
 
 // SSR: fetch first page of posts directly from DB — no API waterfall
 const limit = 10;
@@ -21,14 +28,22 @@ const allPosts = await db
     authorId: posts.authorId,
   })
   .from(posts)
+  .where(isNull(posts.deletedAt))
   .orderBy(desc(posts.createdAt))
   .limit(limit)
   .offset(0);
 
 const countResult = await db
-  .select({ count: sql<number>`count(*)` })
-  .from(posts);
+  .select({ count: count() })
+  .from(posts)
+  .where(isNull(posts.deletedAt));
 const total = countResult[0]?.count || 0;
+
+const trashCountResult = await db
+  .select({ count: count() })
+  .from(posts)
+  .where(isNotNull(posts.deletedAt));
+const trashCount = trashCountResult[0]?.count || 0;
 
 const initialData = {
   data: allPosts,
@@ -38,6 +53,7 @@ const initialData = {
     total,
     totalPages: Math.ceil(total / limit),
   },
+  trashCount,
 };
 ---
 

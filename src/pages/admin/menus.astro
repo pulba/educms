@@ -1,0 +1,10 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { MenuBuilder } from "@/components/admin/MenuBuilder";
+
+const userRole = Astro.locals.user?.role || "viewer";
+---
+
+<AdminLayout title="Builder Menu Website">
+  <MenuBuilder client:load userRole={userRole} />
+</AdminLayout>

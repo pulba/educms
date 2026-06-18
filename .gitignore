@@ -32,3 +32,7 @@ local.db
 
 # vscode
 .vscode/
+
+# IDE internal agents folder
+.agents/
+

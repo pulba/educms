@@ -56,8 +56,8 @@ export function AnnouncementManager({ userRole = "viewer" }: { userRole?: string
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const fetchAnnouncements = async () => {
-    setIsLoading(true);
+  const fetchAnnouncements = async (silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       const res = await fetch("/api/announcements");
       const data = await res.json();
@@ -65,7 +65,7 @@ export function AnnouncementManager({ userRole = "viewer" }: { userRole?: string
     } catch {
       toast.error("Gagal memuat pengumuman");
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   };
 
@@ -147,18 +147,30 @@ export function AnnouncementManager({ userRole = "viewer" }: { userRole?: string
   };
 
   const toggleStatus = async (id: number, currentStatus: boolean) => {
+    const nextValue = !currentStatus;
+    // Optimistic Update
+    setAnnouncements((prev) =>
+      prev.map((ann) => (ann.id === id ? { ...ann, isActive: nextValue } : ann))
+    );
+
     try {
       const res = await fetch(`/api/announcements/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isActive: !currentStatus }),
+        body: JSON.stringify({ isActive: nextValue }),
       });
       
       if (res.ok) {
-        toast.success(`Pengumuman di${!currentStatus ? "aktif" : "nonaktif"}kan`);
-        fetchAnnouncements();
+        toast.success(`Pengumuman di${nextValue ? "aktif" : "nonaktif"}kan`);
+        fetchAnnouncements(true);
+      } else {
+        throw new Error();
       }
     } catch {
+      // Revert if request fails
+      setAnnouncements((prev) =>
+        prev.map((ann) => (ann.id === id ? { ...ann, isActive: currentStatus } : ann))
+      );
       toast.error("Gagal mengubah status");
     }
   };
@@ -195,8 +207,8 @@ export function AnnouncementManager({ userRole = "viewer" }: { userRole?: string
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {announcements.map((item) => {
-            const isExpired = item.expiresAt && new Date(item.expiresAt) < new Date();
-            const actuallyActive = item.isActive && !isExpired;
+            const isExpired = !!(item.expiresAt && new Date(item.expiresAt) < new Date());
+            const actuallyActive = !!(item.isActive && !isExpired);
 
             return (
               <Card key={item.id} className={!actuallyActive ? "opacity-70" : ""}>
@@ -226,11 +238,12 @@ export function AnnouncementManager({ userRole = "viewer" }: { userRole?: string
                   <div className="flex items-center space-x-2">
                     <Switch
                       id={`status-${item.id}`}
-                      checked={item.isActive}
+                      checked={actuallyActive}
+                      disabled={isExpired}
                       onCheckedChange={() => toggleStatus(item.id, item.isActive)}
                     />
-                    <Label htmlFor={`status-${item.id}`} className="text-xs cursor-pointer">
-                      Tampilkan
+                    <Label htmlFor={`status-${item.id}`} className={`text-xs ${isExpired ? 'text-muted-foreground' : 'cursor-pointer'}`}>
+                      {isExpired ? 'Expired' : 'Tampilkan'}
                     </Label>
                   </div>
                   <div className="flex gap-1">

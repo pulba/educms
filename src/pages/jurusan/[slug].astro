@@ -1,0 +1,199 @@
+---
+import { db } from "@/db";
+import { majors, schoolProfile } from "@/db/schema";
+import { eq, and } from "drizzle-orm";
+import { getSchoolTerminology } from "@/lib/terminology";
+
+const { slug } = Astro.params;
+if (!slug) return Astro.redirect("/404");
+
+// 1. Get profile and check toggle
+const profileResult = await db.select({ 
+  enableMajors: schoolProfile.enableMajors, 
+  terminology: schoolProfile.terminology 
+}).from(schoolProfile).limit(1);
+
+const profile = profileResult[0];
+const enableMajors = profile ? (profile.enableMajors !== false) : true;
+
+// If disabled globally, return 404
+if (!enableMajors) {
+  return Astro.redirect("/404");
+}
+
+const term = getSchoolTerminology(profile?.terminology ?? null);
+const majorLabel = term.dictionary.major?.label ?? "Jurusan";
+
+// 2. Fetch specific major
+const results = await db
+  .select()
+  .from(majors)
+  .where(
+    and(
+      eq(majors.slug, slug),
+      eq(majors.isActive, true)
+    )
+  )
+  .limit(1);
+
+const major = results[0];
+if (!major) return Astro.redirect("/404");
+
+// SEO Configuration
+const seoTitle = major.seoTitle || `${major.name} - ${majorLabel}`;
+const seoDesc = major.seoDescription || major.excerpt || `Informasi detail program keahlian ${major.name} di sekolah kami.`;
+---
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{seoTitle}</title>
+  <meta name="description" content={seoDesc}>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      color: #1e293b;
+      background: #f8fafc;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Nav */
+    .nav { background: #fff; border-bottom: 1px solid #e2e8f0; }
+    .nav-inner { max-width: 720px; margin: 0 auto; padding: 1rem 1.5rem; }
+    .nav-back { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 600; color: #3b82f6; }
+    .nav-back:hover { color: #1d4ed8; text-decoration: none; }
+    .nav-back svg { width: 1rem; height: 1rem; }
+
+    /* Article */
+    .article-container { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+    /* Hero Image */
+    .hero-image { width: 100%; border-radius: 1rem; overflow: hidden; margin-bottom: 2.5rem; }
+    .hero-image img { width: 100%; height: auto; display: block; max-height: 420px; object-fit: cover; }
+
+    /* Header */
+    .article-header { margin-bottom: 2.5rem; }
+    .article-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #0f172a;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    /* Content — Article Typography */
+    .article-content {
+      font-size: 1.0625rem;
+      line-height: 1.8;
+      color: #334155;
+    }
+    .article-content h1 { font-size: 2.5rem; font-weight: 800; line-height: 1.2; color: #0f172a; margin-top: 2.5em; margin-bottom: 0.6em; letter-spacing: -0.03em; }
+    .article-content h2 { font-size: 2rem; font-weight: 700; line-height: 1.25; color: #0f172a; margin-top: 2em; margin-bottom: 0.5em; letter-spacing: -0.02em; }
+    .article-content h3 { font-size: 1.5rem; font-weight: 700; line-height: 1.35; color: #1e293b; margin-top: 1.75em; margin-bottom: 0.4em; }
+    .article-content h4 { font-size: 1.25rem; font-weight: 600; line-height: 1.4; color: #1e293b; margin-top: 1.5em; margin-bottom: 0.35em; }
+    .article-content p { margin-bottom: 1.25em; }
+    .article-content > *:first-child { margin-top: 0; }
+    .article-content ul { list-style: disc; padding-left: 1.75em; margin: 0.75em 0 1.25em; }
+    .article-content ol { list-style: decimal; padding-left: 1.75em; margin: 0.75em 0 1.25em; }
+    .article-content li { margin-bottom: 0.35em; line-height: 1.7; }
+    .article-content blockquote {
+      border-left: 4px solid #3b82f6;
+      padding: 1em 1.5em;
+      margin: 1.75em 0;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border-radius: 0 0.75rem 0.75rem 0;
+      color: #475569;
+      font-style: italic;
+      font-size: 1.05em;
+    }
+    .article-content blockquote p:last-child { margin-bottom: 0; }
+    .article-content code {
+      background: #f1f5f9;
+      border-radius: 5px;
+      padding: 0.2em 0.45em;
+      font-size: 0.875em;
+      font-family: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
+      color: #be185d;
+      border: 1px solid #e2e8f0;
+    }
+    .article-content pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      overflow-x: auto;
+      font-size: 0.875rem;
+      line-height: 1.65;
+      margin: 1.75em 0;
+    }
+    .article-content pre code { background: none; color: inherit; padding: 0; border: none; font-size: inherit; }
+    .article-content hr {
+      border: none;
+      height: 2px;
+      background: linear-gradient(to right, transparent, #e2e8f0, transparent);
+      margin: 2.5em 0;
+    }
+    .article-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 0.75rem;
+      margin: 1.5em 0;
+      border: 1px solid #e2e8f0;
+    }
+    .article-content a { color: #2563eb; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #93c5fd; }
+    .article-content a:hover { color: #1d4ed8; text-decoration-color: #2563eb; }
+
+    @media (max-width: 640px) {
+      .article-title { font-size: 1.75rem; }
+      .article-container { padding: 1.5rem 1rem 3rem; }
+      .article-content { font-size: 1rem; }
+      .article-content h1 { font-size: 1.75rem; }
+      .article-content h2 { font-size: 1.5rem; }
+      .article-content h3 { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="/jurusan" class="nav-back">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Kembali ke Daftar {majorLabel}
+      </a>
+    </div>
+  </nav>
+
+  <article class="article-container">
+    <!-- Hero -->
+    {major.thumbnail && (
+      <div class="hero-image">
+        <img src={major.thumbnail} alt={major.name} />
+      </div>
+    )}
+
+    <!-- Header -->
+    <header class="article-header">
+      <h1 class="article-title">{major.name}</h1>
+    </header>
+
+    <!-- Content -->
+    <div class="article-content" set:html={major.content || "<p>Belum ada konten.</p>"} />
+
+  </article>
+
+</body>
+</html>

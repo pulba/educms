@@ -82,8 +82,8 @@ export function AdmissionProgramManager({ initialData, userRole = "viewer" }: Pr
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const fetchPrograms = useCallback(async () => {
-    setIsLoading(true);
+  const fetchPrograms = useCallback(async (silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       const res = await fetch("/api/admissions/programs?all=true");
       const data = await res.json();
@@ -91,7 +91,7 @@ export function AdmissionProgramManager({ initialData, userRole = "viewer" }: Pr
     } catch {
       toast.error("Gagal memuat program penerimaan");
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   }, []);
 
@@ -168,20 +168,32 @@ export function AdmissionProgramManager({ initialData, userRole = "viewer" }: Pr
   };
 
   const handleToggle = async (id: number, field: "isActive" | "registrationOpen", value: boolean) => {
+    const nextValue = !value;
+    // Optimistic Update
+    setPrograms((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, [field]: nextValue } : p))
+    );
+
     try {
       const res = await fetch(`/api/admissions/programs/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ [field]: !value }),
+        body: JSON.stringify({ [field]: nextValue }),
       });
       if (res.ok) {
         const label = field === "isActive"
-          ? (!value ? "Program diaktifkan" : "Program dinonaktifkan")
-          : (!value ? "Pendaftaran dibuka" : "Pendaftaran ditutup");
+          ? (nextValue ? "Program diaktifkan" : "Program dinonaktifkan")
+          : (nextValue ? "Pendaftaran dibuka" : "Pendaftaran ditutup");
         toast.success(label);
-        fetchPrograms();
+        fetchPrograms(true);
+      } else {
+        throw new Error();
       }
     } catch {
+      // Revert if request fails
+      setPrograms((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, [field]: value } : p))
+      );
       toast.error("Gagal mengubah status");
     }
   };

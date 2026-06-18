@@ -1,23 +1,26 @@
 import type { APIRoute } from "astro";
 import { db } from "@/db";
 import { announcements } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 
 export const PUT: APIRoute = async ({ params, request }) => {
   try {
-    const id = parseInt(params.id!);
+    const idStr = params.id!;
+    const idNum = parseInt(idStr);
+    const idFilter = isNaN(idNum) ? eq(announcements.id, idStr as any) : or(eq(announcements.id, idNum), eq(announcements.id, idStr as any));
     const body = await request.json();
-    const { title, content, isActive, expiresAt } = body;
+
+    // Build sparse update — only include fields actually sent
+    const updates: Record<string, any> = {};
+    if ("title" in body) updates.title = body.title;
+    if ("content" in body) updates.content = body.content;
+    if ("isActive" in body) updates.isActive = body.isActive;
+    if ("expiresAt" in body) updates.expiresAt = body.expiresAt || null;
 
     const result = await db
       .update(announcements)
-      .set({
-        title,
-        content,
-        isActive: isActive ?? true,
-        expiresAt: expiresAt || null,
-      })
-      .where(eq(announcements.id, id))
+      .set(updates)
+      .where(idFilter)
       .returning();
 
     if (result.length === 0) {
@@ -36,11 +39,13 @@ export const PUT: APIRoute = async ({ params, request }) => {
 
 export const DELETE: APIRoute = async ({ params }) => {
   try {
-    const id = parseInt(params.id!);
+    const idStr = params.id!;
+    const idNum = parseInt(idStr);
+    const idFilter = isNaN(idNum) ? eq(announcements.id, idStr as any) : or(eq(announcements.id, idNum), eq(announcements.id, idStr as any));
 
     const result = await db
       .delete(announcements)
-      .where(eq(announcements.id, id))
+      .where(idFilter)
       .returning();
 
     if (result.length === 0) {

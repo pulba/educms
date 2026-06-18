@@ -59,6 +59,8 @@ const postSchema = z.object({
   title: z.string().min(1, "Judul wajib diisi"),
   slug: z.string().min(1, "Slug wajib diisi"),
   excerpt: z.string().optional(),
+  categoryId: z.union([z.string(), z.number()]).optional(),
+  publishedAt: z.string().optional(),
   tags: z.string().optional(),
   metaDescription: z.string().optional(),
   metaKeywords: z.string().optional(),
@@ -137,6 +139,9 @@ export function PostEditor({ postId }: PostEditorProps) {
   const [thumbnailPickerOpen, setThumbnailPickerOpen] = useState(false);
   const [contentImagePickerOpen, setContentImagePickerOpen] = useState(false);
 
+  // Ref to bypass beforeunload during intentional redirect
+  const isNavigatingRef = useRef(false);
+
   // ─── Save indicator & autosave ────────────────────────────────
   const [saveIndicator, setSaveIndicator] = useState<SaveIndicator>("idle");
   const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -158,6 +163,8 @@ export function PostEditor({ postId }: PostEditorProps) {
     defaultValues: {
       title: "",
       slug: "",
+      categoryId: "",
+      publishedAt: "",
       excerpt: "",
       tags: "",
       metaDescription: "",
@@ -219,6 +226,16 @@ export function PostEditor({ postId }: PostEditorProps) {
         setValue("title", data.title || "");
         setValue("slug", data.slug || "");
         setValue("excerpt", data.excerpt || "");
+        setValue("categoryId", data.categoryId || "");
+        if (data.publishedAt || data.published_at) {
+          const d = new Date(data.publishedAt || data.published_at);
+          // format local datetime for input YYYY-MM-DDTHH:mm
+          const tzOffset = d.getTimezoneOffset() * 60000;
+          const localISOTime = new Date(d.getTime() - tzOffset).toISOString().slice(0, 16);
+          setValue("publishedAt", localISOTime);
+        } else {
+          setValue("publishedAt", "");
+        }
         setValue("tags", data.tags || "");
         setValue("metaDescription", data.metaDescription || data.meta_description || "");
         setValue("metaKeywords", data.metaKeywords || data.meta_keywords || "");
@@ -226,6 +243,7 @@ export function PostEditor({ postId }: PostEditorProps) {
         setFeaturedImage(data.featuredImage || data.featured_image || "");
         setCreatedAt(data.createdAt || data.created_at || null);
         setUpdatedAt(data.updatedAt || data.updated_at || null);
+        // keep publishedAt state for fallback/display
         setPublishedAt(data.publishedAt || data.published_at || null);
         setAutoSlug(false);
         if (editor && data.content) {
@@ -251,6 +269,8 @@ export function PostEditor({ postId }: PostEditorProps) {
       return JSON.stringify({
         title: formData.title || "",
         slug: formData.slug || "",
+        categoryId: formData.categoryId || "",
+        publishedAt: formData.publishedAt || "",
         excerpt: formData.excerpt || "",
         tags: formData.tags || "",
         metaDescription: formData.metaDescription || "",
@@ -277,6 +297,8 @@ export function PostEditor({ postId }: PostEditorProps) {
   const watchedTitle = watch("title");
   const watchedSlug = watch("slug");
   const watchedExcerpt = watch("excerpt");
+  const watchedCategoryId = watch("categoryId");
+  const watchedPublishedAt = watch("publishedAt");
   const watchedTags = watch("tags");
   const watchedMetaDesc = watch("metaDescription");
   const watchedMetaKw = watch("metaKeywords");
@@ -285,7 +307,7 @@ export function PostEditor({ postId }: PostEditorProps) {
     if (!isInitialLoadRef.current) {
       markUnsaved();
     }
-  }, [watchedTitle, watchedSlug, watchedExcerpt, watchedTags, watchedMetaDesc, watchedMetaKw, featuredImage]);
+  }, [watchedTitle, watchedSlug, watchedExcerpt, watchedCategoryId, watchedPublishedAt, watchedTags, watchedMetaDesc, watchedMetaKw, featuredImage]);
 
   // ─── Autosave with debounce + cancellation ────────────────────
   const scheduleAutosave = useCallback(() => {
@@ -302,6 +324,7 @@ export function PostEditor({ postId }: PostEditorProps) {
   // ─── Unsaved changes protection ───────────────────────────────
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
+      if (isNavigatingRef.current) return;
       if (saveIndicator === "unsaved" || saveIndicator === "saving") {
         e.preventDefault();
         e.returnValue = "";
@@ -400,10 +423,18 @@ export function PostEditor({ postId }: PostEditorProps) {
         content = editor?.getHTML() || "";
       }
 
+      // Handle custom publishedAt, format it to ISO string for backend
+      let isoPublishedAt = undefined;
+      if (data.publishedAt) {
+        // Assume data.publishedAt is local time YYYY-MM-DDTHH:mm
+        isoPublishedAt = new Date(data.publishedAt).toISOString();
+      }
+
       const body = {
         ...data,
         content,
         status: targetStatus,
+        publishedAt: isoPublishedAt,
         featuredImage: featuredImage || null,
       };
 
@@ -430,6 +461,9 @@ export function PostEditor({ postId }: PostEditorProps) {
 
         // Update local state from server response
         setStatus(savedPost.status || targetStatus);
+        if (savedPost.createdAt || savedPost.created_at) {
+          setCreatedAt(savedPost.createdAt || savedPost.created_at);
+        }
         setUpdatedAt(savedPost.updatedAt || savedPost.updated_at || new Date().toISOString());
         if (savedPost.publishedAt || savedPost.published_at) {
           setPublishedAt(savedPost.publishedAt || savedPost.published_at);
@@ -454,6 +488,7 @@ export function PostEditor({ postId }: PostEditorProps) {
 
         // Redirect to edit page if new post
         if (!postId && savedPost.id) {
+          isNavigatingRef.current = true;
           window.location.href = `/admin/posts/${savedPost.id}`;
         }
       } catch (err: any) {
@@ -492,7 +527,7 @@ export function PostEditor({ postId }: PostEditorProps) {
       idle: { icon: <Cloud className="h-3.5 w-3.5" />, text: "", className: "text-slate-400" },
       unsaved: { icon: <CircleAlert className="h-3.5 w-3.5" />, text: "Belum disimpan", className: "text-amber-500" },
       saving: { icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />, text: "Menyimpan...", className: "text-blue-500" },
-      saved: { icon: <Check className="h-3.5 w-3.5" />, text: "Tersimpan", className: "text-green-600" },
+      saved: { icon: <Check className="h-3.5 w-3.5" />, text: "Tersimpan otomatis", className: "text-green-600" },
       error: { icon: <CloudOff className="h-3.5 w-3.5" />, text: "Gagal menyimpan", className: "text-red-500" },
     };
     const c = config[saveIndicator];
@@ -570,28 +605,41 @@ export function PostEditor({ postId }: PostEditorProps) {
               >
                 Unpublish
               </Button>
-              {/* Live View */}
+              {/* Preview Draft */}
               <Button variant="outline" asChild>
                 <a
-                  href={`/berita/${watch("slug")}`}
+                  href={`/berita/${watch("slug") || "preview"}?preview=true`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   <ExternalLink className="mr-2 h-4 w-4" />
-                  Lihat Live
+                  Preview
                 </a>
               </Button>
             </>
           ) : (
-            /* Publish */
-            <Button
-              onClick={handlePublish}
-              disabled={isSaving}
-            >
-              {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              <Send className="mr-2 h-4 w-4" />
-              Publish
-            </Button>
+            <>
+              {/* Preview Draft */}
+              <Button variant="outline" asChild>
+                <a
+                  href={`/berita/${watch("slug") || "preview"}?preview=true`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink className="mr-2 h-4 w-4" />
+                  Preview
+                </a>
+              </Button>
+              {/* Publish */}
+              <Button
+                onClick={handlePublish}
+                disabled={isSaving}
+              >
+                {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                <Send className="mr-2 h-4 w-4" />
+                Publish
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -746,95 +794,31 @@ export function PostEditor({ postId }: PostEditorProps) {
               <CardTitle className="text-sm font-medium">Status & Informasi</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {/* Status badge */}
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">Status</span>
-                <Badge
-                  variant="outline"
-                  className={
-                    isPublished
-                      ? "bg-green-100 text-green-800 border-green-200"
-                      : "bg-yellow-100 text-yellow-800 border-yellow-200"
-                  }
-                >
-                  {isPublished ? "Published" : "Draft"}
-                </Badge>
-              </div>
-
-              {/* Slug preview */}
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">URL</span>
-                <span className="text-xs font-mono text-slate-600 truncate max-w-[180px]" title={`/berita/${watch("slug")}`}>
-                  /berita/{watch("slug") || "..."}
-                </span>
+              {/* Tanggal Publikasi Input */}
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground font-normal">Tanggal Publikasi / Jadwal</Label>
+                <Input
+                  type="datetime-local"
+                  className="h-8 text-xs"
+                  {...register("publishedAt")}
+                />
               </div>
 
               <Separator />
 
-              {/* Dates */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Dibuat</span>
-                  <span className="text-xs text-slate-600">{formatDate(createdAt)}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Diperbarui</span>
-                  <span className="text-xs text-slate-600">{formatDate(updatedAt)}</span>
-                </div>
-                {publishedAt && (
+              {/* Dates & Author info */}
+              {postId && (
+                <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">Dipublish</span>
-                    <span className="text-xs text-green-700 font-medium">{formatDate(publishedAt)}</span>
+                    <span className="text-xs text-muted-foreground">Dibuat</span>
+                    <span className="text-xs text-slate-600">{formatDate(createdAt)}</span>
                   </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Categories & Tags */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium">Pengaturan</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label>Kategori</Label>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="text-xs h-6"
-                    onClick={() => setCategoryManagerOpen(true)}
-                  >
-                    <Settings className="mr-1 h-3 w-3" />
-                    Kelola
-                  </Button>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-muted-foreground">Diperbarui</span>
+                    <span className="text-xs text-slate-600">{formatDate(updatedAt)}</span>
+                  </div>
                 </div>
-                {categories.length > 0 ? (
-                  <div className="flex flex-wrap gap-1">
-                    {categories.map((cat) => (
-                      <Badge key={cat.id} variant="secondary" className="text-xs">
-                        {cat.name}
-                      </Badge>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted-foreground">Belum ada kategori</p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="tags">Tags</Label>
-                <Input
-                  id="tags"
-                  placeholder="pendidikan, sekolah, wisuda"
-                  {...register("tags")}
-                />
-                <p className="text-xs text-muted-foreground">
-                  Pisahkan dengan koma
-                </p>
-              </div>
+              )}
             </CardContent>
           </Card>
 
@@ -882,6 +866,68 @@ export function PostEditor({ postId }: PostEditorProps) {
                   </p>
                 </button>
               )}
+            </CardContent>
+          </Card>
+
+          {/* Categories & Tags */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium">Pengaturan</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label>Kategori</Label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-xs h-6"
+                    onClick={() => setCategoryManagerOpen(true)}
+                  >
+                    <Settings className="mr-1 h-3 w-3" />
+                    Kelola
+                  </Button>
+                </div>
+                <select
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                  {...register("categoryId")}
+                >
+                  <option value="">Pilih Kategori...</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="tags">Tags</Label>
+                <div className="flex flex-col gap-2">
+                  <Input
+                    id="tags"
+                    placeholder="Contoh: pendidikan, sekolah, wisuda"
+                    {...register("tags")}
+                  />
+                  {watchedTags && (
+                    <div className="flex flex-wrap gap-1.5 mt-1">
+                      {watchedTags
+                        .split(",")
+                        .map((t) => t.trim())
+                        .filter(Boolean)
+                        .map((tag, idx) => (
+                          <Badge key={idx} variant="secondary" className="text-xs font-normal">
+                            {tag}
+                          </Badge>
+                        ))}
+                    </div>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Pisahkan dengan koma
+                </p>
+              </div>
             </CardContent>
           </Card>
 

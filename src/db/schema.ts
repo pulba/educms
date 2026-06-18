@@ -30,6 +30,7 @@ export const posts = sqliteTable('posts', {
   excerpt: text('excerpt'),
   status: text('status', { enum: ['draft', 'published', 'archived'] }).default('draft'),
   authorId: text('author_id'),
+  categoryId: integer('category_id'),
   featuredImage: text('featured_image'),
   tags: text('tags'),
   metaDescription: text('meta_description'),
@@ -40,6 +41,7 @@ export const posts = sqliteTable('posts', {
   deletedAt: text('deleted_at'),
   publishedAt: text('published_at'),
 });
+
 
 // Pages
 export const pages = sqliteTable('pages', {
@@ -102,6 +104,7 @@ export const schoolProfile = sqliteTable('school_profile', {
   ppdbTitle: text('ppdb_title'),
   ppdbDescription: text('ppdb_description'),
   terminology: text('terminology'), // stores JSON string
+  enableMajors: integer('enable_majors', { mode: 'boolean' }).default(true),
 
   // Visual Skin / Theme Tokens
   // 10 Human Color Controls
@@ -197,9 +200,21 @@ export const agendas = sqliteTable('agendas', {
   description: text('description'),
 });
 
+// Gallery Albums
+export const galleryAlbums = sqliteTable('gallery_albums', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  slug: text('slug').notNull().unique(),
+  description: text('description'),
+  coverImageUrl: text('cover_image_url'),
+  createdAt: text('created_at'),
+  updatedAt: text('updated_at'),
+});
+
 // Galleries (From website schema)
 export const galleries = sqliteTable('galleries', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  albumId: integer('album_id').references(() => galleryAlbums.id),
   imageUrl: text('image_url').notNull(),
   altText: text('alt_text').notNull(),
   category: text('category').default('Umum'),
@@ -317,6 +332,18 @@ export const registrationSequences = sqliteTable('registration_sequences', {
   lastNumber: integer('last_number').notNull().default(0),
 });
 
+// Menus (Website Navigation)
+export const menus = sqliteTable('menus', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  label: text('label').notNull(),
+  href: text('href').notNull(),
+  parentId: integer('parent_id'), // For nested menus
+  sortOrder: integer('sort_order').default(0),
+  isActive: integer('is_active', { mode: 'boolean' }).default(true),
+  createdAt: text('created_at'),
+  updatedAt: text('updated_at'),
+});
+
 // Extracurriculars
 export const extracurriculars = sqliteTable('extracurriculars', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -337,3 +364,20 @@ export const extracurriculars = sqliteTable('extracurriculars', {
   createdAt: text('created_at'),
   updatedAt: text('updated_at'),
 });
+
+// Majors
+export const majors = sqliteTable('majors', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  slug: text('slug').notNull().unique(),
+  excerpt: text('excerpt'),
+  content: text('content'),
+  thumbnail: text('thumbnail'),
+  seoTitle: text('seo_title'),
+  seoDescription: text('seo_description'),
+  isActive: integer('is_active', { mode: 'boolean' }).default(true),
+  sortOrder: integer('sort_order').default(0),
+  createdAt: text('created_at'),
+  updatedAt: text('updated_at'),
+});
+
